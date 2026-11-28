@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-LKPD Interaktif Analisis Data &amp; Peluang Kelas 8 — Nadiva Angel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 12% 15%, #9f1239 0%, #be185d 45%, #881337 100%);
+            min-height: 100vh;
+            color: #fff1f2;
+            overflow-x: hidden;
+        }
+        .font-math { font-family: 'JetBrains Mono', monospace; }
+
+        /* Red & Pink Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(251, 113, 133, 0.42);
+            box-shadow: 0 22px 55px rgba(76, 5, 25, 0.55), inset 0 1px 0 rgba(254, 205, 211, 0.25);
+        }
+
+        .glass-card-light {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(254, 205, 211, 0.95);
+            box-shadow: 0 22px 50px rgba(136, 19, 55, 0.28);
+            color: #4c0519;
+        }
+
+        /* Pastel Reminder Cards (Red, Pink, Rose) */
+        .pastel-card-blue {
+            background: linear-gradient(180deg, #fff1f2 0%, #ffffff 65%);
+            border: 1.5px solid #fecdd3;
+            box-shadow: 0 10px 26px rgba(159, 18, 57, 0.2);
+        }
+        .pastel-card-pink {
+            background: linear-gradient(180deg, #fdf2f8 0%, #ffffff 65%);
+            border: 1.5px solid #fbcfe8;
+            box-shadow: 0 10px 26px rgba(190, 24, 93, 0.2);
+        }
+        .pastel-card-purple {
+            background: linear-gradient(180deg, #ffe4e6 0%, #ffffff 65%);
+            border: 1.5px solid #fda4af;
+            box-shadow: 0 10px 26px rgba(136, 19, 55, 0.2);
+        }
+
+        /* Smooth Floating & Sticker Animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) translateX(0px) scale(1); }
+            50% { transform: translateY(-22px) translateX(12px) scale(1.06); }
+        }
+        @keyframes floatReverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(18px) rotate(7deg); }
+        }
+        @keyframes stickerWobble {
+            0%, 100% { transform: translateY(0px) rotate(-6deg) scale(1); }
+            25% { transform: translateY(-12px) rotate(6deg) scale(1.08); }
+            50% { transform: translateY(-4px) rotate(-4deg) scale(1.02); }
+            75% { transform: translateY(-14px) rotate(8deg) scale(1.09); }
+        }
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(16px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-float-slow { animation: floatSlow 8.5s ease-in-out infinite; }
+        .animate-float-reverse { animation: floatReverse 10s ease-in-out infinite; }
+        .emoji-sticker {
+            animation: stickerWobble 5.5s ease-in-out infinite;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            user-select: none;
+        }
+        .emoji-sticker:hover {
+            transform: scale(1.35) rotate(12deg) !important;
+        }
+        .page-enter { animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+        /* 3D Card Flip */
+        .perspective-container { perspective: 1400px; }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .card-inner.is-flipped { transform: rotateY(180deg); }
+        .card-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+        .card-back { transform: rotateY(180deg); }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #e11d48, #ec4899); border-radius: 999px; }
+
+        /* Print Report Sheet */
+        #print-report-sheet { display: none; }
+        @media print {
+            body { background: #ffffff !important; color: #0f172a !important; }
+            .no-print, #app-shell, footer, #floating-stickers-layer { display: none !important; }
+            #print-report-sheet { display: block !important; padding: 16px 24px; }
+            .print-avoid-break { break-inside: avoid; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rose-500 selection:text-white flex flex-col justify-between">
+
+    <!-- FLOATING DATA ANALYSIS & PROBABILITY MATH BACKGROUND + BOKEH (RED & PINK) -->
+    <div class="no-print fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div class="absolute -top-24 -left-20 w-[26rem] h-[26rem] bg-rose-600/35 rounded-full blur-3xl animate-float-slow"></div>
+        <div class="absolute top-1/3 -right-24 w-[26rem] h-[26rem] bg-pink-500/35 rounded-full blur-3xl animate-float-reverse"></div>
+        <div class="absolute -bottom-24 left-1/4 w-[30rem] h-[30rem] bg-red-600/30 rounded-full blur-3xl animate-float-slow"></div>
+
+        <!-- Elemen Matematika Analisis Data (Statistika) Melayang -->
+        <span class="font-math font-bold text-pink-200/25 text-2xl sm:text-4xl absolute top-14 left-[6%] animate-float-slow">x&#772; = &Sigma;x<sub>i</sub> / n</span>
+        <span class="font-math font-bold text-rose-200/25 text-2xl sm:text-3xl absolute top-28 right-[8%] animate-float-reverse">Me = X<sub>(n+1)/2</sub></span>
+        <span class="font-math font-bold text-pink-200/25 text-xl sm:text-3xl absolute top-1/2 left-[4%] animate-float-reverse">IQR = Q<sub>3</sub> &minus; Q<sub>1</sub></span>
+        <span class="font-math font-bold text-rose-200/25 text-xl sm:text-3xl absolute top-[58%] right-[5%] animate-float-slow">J = X<sub>maks</sub> &minus; X<sub>min</sub></span>
+
+        <!-- Elemen Matematika Peluang (Teoretik & Empirik) Melayang -->
+        <span class="font-math font-bold text-pink-200/25 text-2xl sm:text-3xl absolute bottom-24 left-[8%] animate-float-slow">P(A) = n(A) / n(S)</span>
+        <span class="font-math font-bold text-rose-200/25 text-xl sm:text-3xl absolute bottom-16 right-[10%] animate-float-reverse">0 &le; P(A) &le; 1 &bull; F<sub>h</sub> = n &times; P(A)</span>
+        <span class="font-math font-bold text-pink-100/20 text-xl sm:text-2xl absolute top-44 left-[42%] animate-float-slow">P(A<sup>c</sup>) = 1 &minus; P(A)</span>
+
+        <!-- Decorative Animated Bar Chart & Probability Bell Curve SVG -->
+        <svg class="absolute bottom-6 left-1/2 -translate-x-1/2 w-[340px] sm:w-[520px] h-32 opacity-25" viewBox="0 0 420 120" fill="none">
+            <path d="M15 108 L405 108" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <rect x="45" y="72" width="24" height="36" rx="4" fill="#e11d48"/>
+            <rect x="85" y="45" width="24" height="63" rx="4" fill="#f472b6"/>
+            <rect x="125" y="25" width="24" height="83" rx="4" fill="#fb7185"/>
+            <rect x="165" y="55" width="24" height="53" rx="4" fill="#ec4899"/>
+            <path d="M220 105 C 260 105, 280 22, 315 22 C 350 22, 370 105, 405 105" stroke="#fecdd3" stroke-width="3.5" fill="none"/>
+            <circle cx="315" cy="22" r="5" fill="#fff1f2"/>
+        </svg>
+    </div>
+
+    <!-- INTERACTIVE FLOATING EMOJI STICKERS LAYER -->
+    <div id="floating-stickers-layer" class="no-print fixed inset-0 pointer-events-none z-20 overflow-hidden">
+        <div onclick="popStickerToast('Semangat belajar Analisis Data & Peluang bersama Nadiva Angel! 📊✨')" style="animation-delay: 0s;" class="emoji-sticker pointer-events-auto hidden md:flex items-center justify-center w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-rose-300/45 text-2xl shadow-lg absolute top-24 left-5" title="Klik Stiker!">📊</div>
+        <div onclick="popStickerToast('Peluang keberhasilan saya selalu meningkat saat rajin berlatih! 🎲🚀')" style="animation-delay: 1.2s;" class="emoji-sticker pointer-events-auto hidden md:flex items-center justify-center w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-pink-300/45 text-2xl shadow-lg absolute top-44 right-6" title="Klik Stiker!">🎲</div>
+        <div onclick="popStickerToast('Saya teliti mengurutkan data dari terkecil ke terbesar sebelum mencari Median! 🧮')" style="animation-delay: 2.1s;" class="emoji-sticker pointer-events-auto hidden md:flex items-center justify-center w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-rose-300/45 text-2xl shadow-lg absolute bottom-28 left-6" title="Klik Stiker!">🧮</div>
+        <div onclick="popStickerToast('Saya pasti bisa! Matematika itu seru kalau dipahami langkahnya ❤️🌸')" style="animation-delay: 0.8s;" class="emoji-sticker pointer-events-auto hidden md:flex items-center justify-center w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-pink-300/45 text-2xl shadow-lg absolute bottom-24 right-6" title="Klik Stiker!">❤️</div>
+    </div>
+
+    <!-- Sticker Toast Popup -->
+    <div id="sticker-toast" class="no-print fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 text-white text-xs sm:text-sm font-extrabold shadow-2xl border border-white/30 text-center max-w-[90vw]">
+    </div>
+
+    <!-- MAIN APP SHELL -->
+    <div id="app-shell" class="flex-1 flex flex-col w-full max-w-5xl mx-auto px-4 py-4 sm:py-6 relative z-10">
+
+        <!-- TOP HEADER & 9-PAGE NAVIGATION BAR -->
+        <header class="glass-panel rounded-3xl p-4 sm:p-5 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-pink-200/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600 via-red-500 to-pink-500 flex items-center justify-center text-white font-extrabold text-lg shadow-lg border border-white/30 shrink-0">
+                        NA
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">e-LKPD Analisis Data &amp; Peluang</h1>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/35 text-rose-100 border border-rose-300/45">Kelas VIII SMP</span>
+                        </div>
+                        <p class="text-xs text-pink-200/95">Tutor: <span class="font-extrabold text-white">Nadiva Angel</span> &bull; Statistika &amp; Teori Peluang</p>
+                    </div>
+                </div>
+
+                <!-- Student Identity Quick Pill -->
+                <div class="flex items-center gap-2 bg-rose-950/65 border border-rose-300/35 rounded-2xl px-3.5 py-2">
+                    <i data-lucide="user-check" class="w-4 h-4 text-rose-300 shrink-0"></i>
+                    <span id="header-student-badge" class="text-xs font-bold text-pink-100 truncate max-w-[220px]">
+                        Siswa: Belum diisi
+                    </span>
+                </div>
+            </div>
+
+            <!-- 9-PAGE STEPPER NAVIGATION -->
+            <nav class="pt-3.5 overflow-x-auto custom-scroll" aria-label="Navigasi 9 Halaman e-LKPD">
+                <div class="flex items-center gap-1.5 min-w-max">
+                    <button type="button" onclick="goToPage(1)" id="nav-btn-1" class="nav-pill px-3 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-white/20 flex items-center justify-center text-[11px]">1</span>
+                        <span>Panduan e-LKPD</span>
+                    </button>
+                    <button type="button" onclick="goToPage(2)" id="nav-btn-2" class="nav-pill px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-white/15 flex items-center justify-center text-[11px]">2</span>
+                        <span>Tujuan</span>
+                    </button>
+                    <button type="button" onclick="goToPage(3)" id="nav-btn-3" class="nav-pill px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-white/15 flex items-center justify-center text-[11px]">3</span>
+                        <span>Apersepsi</span>
+                    </button>
+                    <button type="button" onclick="goToPage(4)" id="nav-btn-4" class="nav-pill px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-white/15 flex items-center justify-center text-[11px]">4</span>
+                        <span>Eksplorasi Konsep</span>
+                    </button>
+                    <button type="button" onclick="goToPage(5)" id="nav-btn-5" class="nav-pill px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-white/15 flex items-center justify-center text-[11px]">5</span>
+                        <span>Masalah &amp; Metode</span>
+                    </button>
+                    <button type="button" onclick="goToPage(6)" id="nav-btn-6" class="nav-pill px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-white/15 flex items-center justify-center text-[11px]">6</span>
+                        <span>Evaluasi</span>
+                    </button>
+                    <button type="button" onclick="goToPage(7)" id="nav-btn-7" class="nav-pill px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-white/15 flex items-center justify-center text-[11px]">7</span>
+                        <span>Refleksi</span>
+                    </button>
+                    <button type="button" onclick="goToPage(8)" id="nav-btn-8" class="nav-pill px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-white/15 flex items-center justify-center text-[11px]">8</span>
+                        <span>Mood Booster</span>
+                    </button>
+                    <button type="button" onclick="goToPage(9)" id="nav-btn-9" class="nav-pill px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-white/15 flex items-center justify-center text-[11px]">9</span>
+                        <span>Self-Reward</span>
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- =====================================================================
+             HALAMAN 1: PANDUAN e-LKPD & PERKENALAN TUTOR NADIVA ANGEL
+             ===================================================================== -->
+        <section id="page-1" class="lkpd-page page-enter flex-1 flex flex-col justify-between">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-pink-500/30 border border-pink-300/45 text-pink-100 text-xs font-extrabold">
+                        Halaman 1 dari 9 &bull; Panduan e-LKPD
+                    </span>
+                    <span class="text-xs font-semibold text-rose-200">Matematika SMP Kelas VIII</span>
+                </div>
+
+                <!-- Perkenalan Tutor Nadiva Angel -->
+                <div class="bg-gradient-to-r from-rose-950/85 via-red-950/75 to-pink-950/85 border border-rose-400/45 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 shadow-xl">
+                    <div class="relative shrink-0">
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-rose-600 via-red-500 to-pink-500 flex flex-col items-center justify-center text-white shadow-xl border-2 border-pink-200/70">
+                            <span class="text-2xl sm:text-3xl font-extrabold tracking-tight">NA</span>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-rose-100 mt-0.5">Tutor</span>
+                        </div>
+                        <span class="emoji-sticker absolute -top-2 -right-2 text-xl">🌸</span>
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <span class="inline-block px-3 py-0.5 rounded-full bg-rose-500/35 text-rose-100 border border-rose-300/40 text-[11px] font-extrabold uppercase tracking-wider">Perkenalan Tutor Pembimbing</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Halo! Saya <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-rose-200 to-pink-300">Nadiva Angel</span> ✨</h2>
+                        <p class="text-xs sm:text-sm text-pink-100/90 mt-1.5 leading-relaxed">
+                            Selamat datang di kelas Matematika! Saya <strong>Nadiva Angel</strong> yang akan menemani dan membimbing pembelajaran materi <strong>Analisis Data &amp; Peluang</strong> secara interaktif, visual, dan menyenangkan melalui 9 halaman e-LKPD ini.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 3 Kartu Pastel Pengingat & Penyemangat Belajar Matematika di Kelas -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="pastel-card-blue rounded-2xl p-4 text-center transition-transform hover:-translate-y-1">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">Fokus &amp; Teliti 🌹</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Saya mengurutkan data dengan cermat dan mencermati banyak titik sampel (<span class="font-math font-bold text-rose-700">n(S)</span>) sebelum menghitung nilai peluang.
+                        </p>
+                    </div>
+
+                    <div class="pastel-card-pink rounded-2xl p-4 text-center transition-transform hover:-translate-y-1">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">Napas Pelan 🌸</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Saya tarik napas pelan sejenak apabila tabel frekuensi atau ruang sampel terlihat banyak, lalu memilahnya satu per satu dengan tenang.
+                        </p>
+                    </div>
+
+                    <div class="pastel-card-purple rounded-2xl p-4 text-center transition-transform hover:-translate-y-1">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">Saya Pasti Bisa ⭐</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Saya percaya diri di kelas dan berani mencoba. Setiap langkah analisis data yang rapi membuat saya makin mahir matematika!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Identitas Siswa + Sinkronisasi Google Script -->
+                <div class="bg-rose-950/60 border border-rose-300/35 rounded-2xl p-5 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-extrabold text-rose-200 uppercase tracking-wider flex items-center gap-2">
+                            <i data-lucide="id-card" class="w-4 h-4"></i>
+                            Identitas Peserta Didik
+                        </h3>
+                        <button type="button" id="btn-fetch-students" onclick="fetchStudentsFromScript()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 hover:opacity-95 text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5">
+                            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+                            <span>Ambil Daftar Siswa (Server)</span>
+                        </button>
+                    </div>
+
+                    <!-- Dropdown Opsional jika data siswa berhasil diambil dari Google Apps Script -->
+                    <div id="fetched-student-wrapper" class="hidden">
+                        <label class="block text-xs font-bold text-pink-200 mb-1">Pilih Nama dari Data Google Sheets (Opsional):</label>
+                        <select id="fetched-student-select" onchange="applyFetchedStudent()" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-950/90 border border-rose-300/40 text-white text-xs sm:text-sm focus:outline-none">
+                            <option value="">-- Pilih Siswa Terdaftar --</option>
+                        </select>
+                    </div>
+                    <p id="fetch-status-msg" class="text-xs text-pink-200/85 hidden"></p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-pink-200 mb-1">Nama Lengkap *</label>
+                            <input type="text" id="student-name" oninput="syncStudentIdentity()" placeholder="Ketik nama lengkap saya..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-pink-300/35 text-white placeholder-pink-200/50 text-xs sm:text-sm focus:outline-none focus:border-rose-300">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pink-200 mb-1">Kelas *</label>
+                            <input type="text" id="student-class" oninput="syncStudentIdentity()" placeholder="Contoh: VIII-A" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-pink-300/35 text-white placeholder-pink-200/50 text-xs sm:text-sm focus:outline-none focus:border-rose-300">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pink-200 mb-1">Nomor Absen *</label>
+                            <input type="text" id="student-absen" oninput="syncStudentIdentity()" placeholder="Contoh: 15" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-pink-300/35 text-white placeholder-pink-200/50 text-xs sm:text-sm focus:outline-none focus:border-rose-300">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Petunjuk Penggunaan 9 Halaman -->
+                <div>
+                    <h3 class="text-sm font-extrabold text-white uppercase tracking-wider mb-3">Panduan Alur 9 Halaman e-LKPD:</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-pink-300/25 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-pink-500/35 text-pink-100 font-extrabold flex items-center justify-center shrink-0">1-3</span>
+                            <p class="text-pink-100">Saya mengisi identitas pada <strong>Panduan e-LKPD</strong>, menyimak <strong>Tujuan</strong>, dan mencoba simulasi lempar dadu pada <strong>Apersepsi</strong>.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-rose-300/25 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-rose-500/35 text-rose-100 font-extrabold flex items-center justify-center shrink-0">4-5</span>
+                            <p class="text-pink-100">Saya mencoba laboratorium data + 8 kartu flip 3D di <strong>Eksplorasi Konsep</strong>, lalu membalik 4 kartu metode pada <strong>Masalah &amp; Metode</strong>.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-red-300/25 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-red-500/35 text-red-100 font-extrabold flex items-center justify-center shrink-0">6-7</span>
+                            <p class="text-pink-100">Saya mengerjakan 10 soal <strong>Evaluasi</strong> lengkap dengan pembahasan, mengisi <strong>Refleksi</strong>, dan mengirim hasil ke Google Sheets.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-pink-300/25 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 text-white font-extrabold flex items-center justify-center shrink-0">8-9</span>
+                            <p class="text-pink-100">Saya menyimak pengingat belajar di <strong>Mood Booster</strong> dan mengklaim kata/kode hadiah unik pada <strong>Self-Reward</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 2: TUJUAN PEMBELAJARAN
+             ===================================================================== -->
+        <section id="page-2" class="lkpd-page hidden page-enter flex-1 flex flex-col justify-between">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-rose-500/30 border border-rose-300/40 text-rose-100 text-xs font-extrabold">
+                        Halaman 2 dari 9 &bull; Tujuan Pembelajaran
+                    </span>
+                    <span class="text-xs font-semibold text-pink-200">Elemen: Analisis Data dan Peluang</span>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">Tujuan Pembelajaran 🎯</h2>
+                            <p class="text-xs sm:text-sm text-pink-100/85 leading-relaxed">
+                                Setelah mengikuti pembelajaran interaktif bersama tutor <strong>Nadiva Angel</strong>, saya sebagai peserta didik kelas VIII diharapkan mampu:
+                            </p>
+                        </div>
+                        <span class="emoji-sticker text-4xl hidden sm:inline-block">🎯</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="glass-card-light rounded-2xl p-5 border-l-4 border-l-rose-600">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 font-extrabold flex items-center justify-center text-sm">01</span>
+                            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Menentukan Ukuran Pemusatan Data</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Menghitung dan menafsirkan nilai rata-rata (<span class="font-math font-bold text-rose-700">Mean / x&#772;</span>), nilai tengah (<span class="font-math font-bold text-pink-600">Median</span>), dan nilai yang paling sering muncul (<span class="font-math font-bold text-red-700">Modus</span>) dari sekumpulan data.
+                        </p>
+                    </div>
+
+                    <div class="glass-card-light rounded-2xl p-5 border-l-4 border-l-pink-500">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="w-8 h-8 rounded-xl bg-pink-100 text-pink-700 font-extrabold flex items-center justify-center text-sm">02</span>
+                            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Menganalisis Ukuran Penyebaran Data</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Menentukan jangkauan (<span class="font-math font-bold text-pink-600">Range</span>), kuartil bawah (<span class="font-math font-bold text-rose-700">Q<sub>1</sub></span>), kuartil atas (<span class="font-math font-bold text-rose-700">Q<sub>3</sub></span>), serta jangkauan interkuartil (<span class="font-math font-bold text-red-700">IQR</span>) untuk membandingkan konsistensi dua kelompok data.
+                        </p>
+                    </div>
+
+                    <div class="glass-card-light rounded-2xl p-5 border-l-4 border-l-red-500">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="w-8 h-8 rounded-xl bg-red-100 text-red-700 font-extrabold flex items-center justify-center text-sm">03</span>
+                            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Menghitung Peluang Empirik &amp; Teoretik</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Menentukan ruang sampel (<span class="font-math font-bold text-rose-700">S</span>), titik sampel, frekuensi relatif (peluang empirik), serta peluang teoretik suatu kejadian <span class="font-math font-bold text-pink-600">P(A) = n(A)/n(S)</span>.
+                        </p>
+                    </div>
+
+                    <div class="glass-card-light rounded-2xl p-5 border-l-4 border-l-rose-500">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 font-extrabold flex items-center justify-center text-sm">04</span>
+                            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Menyelesaikan Masalah Kontekstual</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Menggunakan konsep rata-rata gabungan, komplemen kejadian (<span class="font-math font-bold text-rose-600">P(A<sup>c</sup>) = 1 &minus; P(A)</span>), dan frekuensi harapan (<span class="font-math font-bold text-pink-700">F<sub>h</sub></span>) untuk mengambil keputusan sehari-hari.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-rose-500/25 border border-rose-300/40 flex items-center gap-3">
+                    <i data-lucide="sparkles" class="w-6 h-6 text-pink-200 shrink-0"></i>
+                    <p class="text-xs sm:text-sm text-pink-100">
+                        <strong>Prinsip Utama:</strong> Nilai peluang suatu kejadian <span class="font-math text-white font-bold">A</span> selalu berada pada rentang <span class="font-math text-rose-200 font-bold">0 &le; P(A) &le; 1</span> (0 berarti mustahil terjadi, dan 1 berarti pasti terjadi).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 3: APERSEPSI (SIMULATOR LEMPAR DADU & DATA NILAI KELAS)
+             ===================================================================== -->
+        <section id="page-3" class="lkpd-page hidden page-enter flex-1 flex flex-col justify-between">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-rose-500/30 border border-rose-300/40 text-rose-100 text-xs font-extrabold">
+                        Halaman 3 dari 9 &bull; Apersepsi
+                    </span>
+                    <span class="text-xs font-semibold text-pink-200">Percobaan Acak &amp; Pengolahan Data</span>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">Apersepsi: Percobaan Dadu &amp; Data Kelas 🎲📊</h2>
+                    <p class="text-xs sm:text-sm text-pink-100/85 leading-relaxed">
+                        Saat bermain ular tangga di kelas, mengapa angka dadu <strong>6</strong> terasa sulit muncul dibandingkan munculnya <strong>bilangan genap</strong>? Mari saya coba lempar dadu virtual di bawah ini dan amati peluangnya!
+                    </p>
+                </div>
+
+                <!-- Interactive Dice Roll Simulator -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-white/10 border border-rose-300/35 rounded-2xl p-4 sm:p-5">
+                    <div class="sm:col-span-4 flex flex-col items-center justify-center text-center space-y-2.5">
+                        <div id="apersepsi-dice-box" class="w-20 h-20 rounded-3xl bg-gradient-to-br from-rose-600 via-red-500 to-pink-500 text-white font-math text-4xl font-extrabold flex items-center justify-center shadow-xl border-2 border-white/40 transition-transform">
+                            🎲
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button type="button" onclick="rollApersepsiDice()" class="px-4 py-2 rounded-xl bg-white text-rose-900 hover:bg-pink-50 font-extrabold text-xs shadow-md transition active:scale-95">
+                                Lempar Dadu (1x)
+                            </button>
+                            <button type="button" onclick="resetApersepsiDice()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-pink-300/35 text-white font-bold text-xs shadow-sm transition active:scale-95" title="Stel ulang hitungan lempar dadu">
+                                Stel Ulang &#8634;
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-8 space-y-2 text-xs sm:text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-extrabold text-pink-200">Hasil Lemparan Saya:</span>
+                            <span id="dice-roll-stats" class="font-math text-xs font-bold px-3 py-1 rounded-full bg-rose-950/75 text-pink-200 border border-pink-300/30">Total Lemparan: 0 | Genap: 0</span>
+                        </div>
+                        <p id="dice-roll-history" class="text-xs text-pink-100/90 bg-rose-950/55 rounded-xl p-3 border border-white/10 min-h-[44px]">
+                            Klik tombol <strong>Lempar Dadu</strong> untuk mencatat mata dadu yang muncul dan membandingkan peluang empirik dengan peluang teoretik (3/6 = 0,5).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Warm-Up Challenge -->
+                <div class="bg-rose-950/65 border border-pink-400/35 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-extrabold text-pink-200 flex items-center gap-2">
+                        <i data-lucide="help-circle" class="w-4 h-4"></i>
+                        Tantangan Apersepsi dari Nadiva Angel!
+                    </h3>
+                    <p class="text-xs sm:text-sm text-pink-100">
+                        Dalam sebuah kotak terdapat <strong>3 bola pink</strong> dan <strong>5 bola merah</strong>. Jika saya mengambil 1 bola secara acak dengan mata tertutup, berapakah peluang terambilnya <strong>bola pink</strong>?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <button type="button" onclick="checkApersepsi(false, 'Jawaban saya belum tepat. 3/5 membandingkan bola pink dengan bola merah saja, padahal penyebut peluang adalah seluruh bola (3 + 5 = 8).')" class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-300/25 text-xs font-bold text-white transition">
+                            3 / 5
+                        </button>
+                        <button type="button" onclick="checkApersepsi(true, 'Jawaban saya tepat sekali! Banyak bola pink n(A) = 3 dan total seluruh bola n(S) = 3 + 5 = 8, sehingga P(Pink) = 3/8. ✨')" class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-rose-300/35 text-xs font-bold text-white transition">
+                            3 / 8
+                        </button>
+                        <button type="button" onclick="checkApersepsi(false, 'Jawaban saya hampir tepat! 5/8 adalah peluang terambilnya bola merah, sedangkan yang ditanyakan adalah bola pink.')" class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-300/25 text-xs font-bold text-white transition">
+                            5 / 8
+                        </button>
+                    </div>
+                    <p id="apersepsi-feedback" class="text-xs font-semibold min-h-[18px]"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 4: EKSPLORASI KONSEP (SIMULATOR STATISTIKA + PENATAAN TOMBOL KATEGORI & 8 KARTU FLIP 3D)
+             ===================================================================== -->
+        <section id="page-4" class="lkpd-page hidden page-enter flex-1 flex flex-col justify-between">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-pink-500/30 border border-pink-300/40 text-pink-100 text-xs font-extrabold">
+                        Halaman 4 dari 9 &bull; Eksplorasi Konsep
+                    </span>
+                    <span class="text-xs font-semibold text-rose-200">Laboratorium Diagram Batang &amp; Kartu Flip 3D</span>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-1">Eksplorasi Analisis Data Interaktif 📊</h2>
+                    <p class="text-xs sm:text-sm text-pink-100/85">
+                        Ubah atau pilih kumpulan data nilai ulangan matematika di bawah ini untuk mengamati perubahan grafik batang serta nilai <strong>Mean (x&#772;)</strong>, <strong>Median</strong>, <strong>Modus</strong>, dan <strong>Jangkauan</strong> secara otomatis!
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <!-- Controls -->
+                    <div class="lg:col-span-5 space-y-3.5">
+                        <div class="bg-rose-950/65 border border-rose-300/30 rounded-2xl p-4 space-y-3">
+                            <label class="block text-xs font-bold text-pink-200">Masukkan Data Angka (pisahkan dengan koma):</label>
+                            <input type="text" id="stats-data-input" value="70, 80, 80, 85, 90, 95" oninput="updateStatsLab()" class="w-full px-3.5 py-2.5 rounded-xl bg-white/15 border border-pink-300/35 text-white font-math text-xs sm:text-sm focus:outline-none focus:border-rose-300">
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="button" onclick="setStatsPreset('70, 80, 80, 85, 90, 95')" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-pink-200 border border-pink-300/25 transition">
+                                    Data Nilai Kelas A
+                                </button>
+                                <button type="button" onclick="setStatsPreset('60, 75, 80, 80, 85, 100')" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-rose-200 border border-rose-300/25 transition">
+                                    Data Nilai Kelas B
+                                </button>
+                                <button type="button" onclick="setStatsPreset('50, 60, 70, 80, 90')" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-pink-100 border border-pink-300/25 transition">
+                                    Data Simetris
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Calculated Statistics Cards -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="p-3.5 rounded-2xl bg-white text-slate-900 shadow-md border-b-2 border-rose-500">
+                                <p class="text-[11px] font-extrabold uppercase text-rose-700">Mean (Rata-rata)</p>
+                                <p id="stat-mean-val" class="font-math text-xl font-extrabold text-rose-600 mt-0.5">83.33</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white text-slate-900 shadow-md border-b-2 border-pink-500">
+                                <p class="text-[11px] font-extrabold uppercase text-pink-700">Median (Nilai Tengah)</p>
+                                <p id="stat-median-val" class="font-math text-xl font-extrabold text-pink-600 mt-0.5">82.5</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white text-slate-900 shadow-md border-b-2 border-red-500">
+                                <p class="text-[11px] font-extrabold uppercase text-red-700">Modus (Terbanyak)</p>
+                                <p id="stat-modus-val" class="font-math text-xl font-extrabold text-red-600 mt-0.5">80</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white text-slate-900 shadow-md border-b-2 border-rose-500">
+                                <p class="text-[11px] font-extrabold uppercase text-rose-700">Jangkauan (Range)</p>
+                                <p id="stat-range-val" class="font-math text-xl font-extrabold text-rose-600 mt-0.5">25</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-rose-950/65 border border-pink-300/30 text-xs text-pink-100">
+                            <span class="font-bold text-rose-200">Data Terurut:</span> <span id="stat-sorted-list" class="font-math">70, 80, 80, 85, 90, 95</span>
+                        </div>
+                    </div>
+
+                    <!-- Bar Chart Canvas -->
+                    <div class="lg:col-span-7 flex flex-col items-center">
+                        <div class="w-full max-w-[440px] h-[270px] bg-white rounded-3xl p-3 shadow-xl border-2 border-rose-300">
+                            <canvas id="stats-canvas" width="420" height="245" class="w-full h-full rounded-2xl"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================
+                     PENATAAN KONSEP DENGAN TOMBOL KATEGORI BERBEDA + 8 KARTU FLIP 3D
+                     ========================================================= -->
+                <div class="pt-5 border-t border-pink-300/25 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-0.5 rounded-full bg-rose-500/35 border border-rose-300/45 text-rose-100 text-[11px] font-extrabold uppercase tracking-wider">Kartu Flip 3D Interaktif</span>
+                                <span class="text-xs text-pink-200 font-semibold">Pilih kategori tombol atau klik kartu</span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">8 Konsep Utama Analisis Data &amp; Peluang ✨</h3>
+                        </div>
+
+                        <!-- Baris Tombol Aksi Flip Card -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="flipAllConceptCards(true)" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-rose-600 to-pink-500 hover:opacity-95 text-white text-xs font-extrabold shadow-md transition active:scale-95">
+                                Balik Semua Kartu ↻
+                            </button>
+                            <button type="button" onclick="flipAllConceptCards(false)" class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-pink-300/35 text-pink-100 text-xs font-bold transition active:scale-95">
+                                Reset Semua Kartu ↺
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Baris Tombol Filter Kategori Konsep (Penataan Baru dengan Tombol Berbeda) -->
+                    <div class="flex flex-wrap items-center gap-2 bg-rose-950/55 p-2 rounded-2xl border border-pink-300/25">
+                        <button type="button" onclick="filterConceptCategory('all')" id="cat-btn-all" class="concept-cat-btn px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 text-white text-xs font-extrabold shadow-md transition active:scale-95 flex items-center gap-1.5">
+                            <span>✨ Semua Konsep (8)</span>
+                        </button>
+                        <button type="button" onclick="filterConceptCategory('pemusatan')" id="cat-btn-pemusatan" class="concept-cat-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-pink-100 text-xs font-bold border border-pink-300/25 transition active:scale-95 flex items-center gap-1.5">
+                            <span>📊 Pemusatan Data (1–3)</span>
+                        </button>
+                        <button type="button" onclick="filterConceptCategory('penyebaran')" id="cat-btn-penyebaran" class="concept-cat-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-pink-100 text-xs font-bold border border-pink-300/25 transition active:scale-95 flex items-center gap-1.5">
+                            <span>📏 Penyebaran Data (4)</span>
+                        </button>
+                        <button type="button" onclick="filterConceptCategory('peluang')" id="cat-btn-peluang" class="concept-cat-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-pink-100 text-xs font-bold border border-pink-300/25 transition active:scale-95 flex items-center gap-1.5">
+                            <span>🎲 Teori Peluang (5–8)</span>
+                        </button>
+                    </div>
+
+                    <!-- Grid 8 Kartu Flip 3D (Isian Tetap Sama) -->
+                    <div id="concept-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Konsep 1: Mean -->
+                        <div data-cat="pemusatan" class="concept-card-item h-[250px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                            <div class="card-inner concept-flip-inner">
+                                <div class="card-face glass-card-light p-4 flex flex-col justify-between text-center">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">Konsep 1</span>
+                                        <span class="text-[11px] font-bold text-slate-400">Balik ↻</span>
+                                    </div>
+                                    <div class="my-auto space-y-1.5">
+                                        <p class="text-xs font-extrabold text-rose-700">Rata-rata (Mean)</p>
+                                        <p class="font-math text-lg font-extrabold text-slate-900">x&#772; = &Sigma;x / n</p>
+                                        <p class="text-[11px] font-semibold text-pink-600">Jumlah seluruh data &divide; banyak data</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-rose-600">Klik untuk contoh soal &rarr;</span>
+                                </div>
+                                <div class="card-face card-back bg-gradient-to-br from-rose-950 via-red-950 to-pink-950 text-white p-4 border border-pink-400/40 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-extrabold text-rose-300">Mean &bull; Penjelasan</span>
+                                        <span class="text-[11px] text-pink-200">↺</span>
+                                    </div>
+                                    <p class="text-[11px] text-pink-100 leading-snug">Menjumlahkan semua nilai data lalu membaginya dengan banyaknya data (<strong>n</strong>).</p>
+                                    <div class="p-2.5 rounded-xl bg-white/10 border border-rose-300/25 font-math text-[11px] space-y-1">
+                                        <p class="text-rose-200 font-bold">Data: 6, 8, 10</p>
+                                        <p>x&#772; = (6 + 8 + 10) / 3 = <b>8</b></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Konsep 2: Median -->
+                        <div data-cat="pemusatan" class="concept-card-item h-[250px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                            <div class="card-inner concept-flip-inner">
+                                <div class="card-face glass-card-light p-4 flex flex-col justify-between text-center">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800 text-[11px] font-extrabold">Konsep 2</span>
+                                        <span class="text-[11px] font-bold text-slate-400">Balik ↻</span>
+                                    </div>
+                                    <div class="my-auto space-y-1.5">
+                                        <p class="text-xs font-extrabold text-pink-700">Nilai Tengah (Median)</p>
+                                        <p class="font-math text-base sm:text-lg font-extrabold text-slate-900">Me = Nilai Tengah</p>
+                                        <p class="text-[11px] font-semibold text-rose-600">Wajib diurutkan terlebih dahulu!</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-pink-600">Klik untuk contoh soal &rarr;</span>
+                                </div>
+                                <div class="card-face card-back bg-gradient-to-br from-pink-950 via-rose-950 to-red-950 text-white p-4 border border-pink-400/40 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-extrabold text-pink-300">Median &bull; Penjelasan</span>
+                                        <span class="text-[11px] text-rose-200">↺</span>
+                                    </div>
+                                    <p class="text-[11px] text-pink-100 leading-snug">Jika banyak data genap, ambil rata-rata dari dua nilai yang berada tepat di tengah.</p>
+                                    <div class="p-2.5 rounded-xl bg-white/10 border border-pink-300/25 font-math text-[11px] space-y-1">
+                                        <p class="text-rose-200 font-bold">Data terurut: 4, 6, 8, 10</p>
+                                        <p>Me = (6 + 8) / 2 = <b>7</b></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Konsep 3: Modus -->
+                        <div data-cat="pemusatan" class="concept-card-item h-[250px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                            <div class="card-inner concept-flip-inner">
+                                <div class="card-face glass-card-light p-4 flex flex-col justify-between text-center">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-extrabold">Konsep 3</span>
+                                        <span class="text-[11px] font-bold text-slate-400">Balik ↻</span>
+                                    </div>
+                                    <div class="my-auto space-y-1.5">
+                                        <p class="text-xs font-extrabold text-red-700">Nilai Terbanyak (Modus)</p>
+                                        <p class="font-math text-lg font-extrabold text-slate-900">Mo = Frekuensi Maks</p>
+                                        <p class="text-[11px] font-semibold text-pink-600">Data yang paling sering muncul</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-rose-600">Klik untuk contoh soal &rarr;</span>
+                                </div>
+                                <div class="card-face card-back bg-gradient-to-br from-red-950 via-rose-950 to-pink-950 text-white p-4 border border-rose-400/40 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-extrabold text-rose-300">Modus &bull; Penjelasan</span>
+                                        <span class="text-[11px] text-pink-200">↺</span>
+                                    </div>
+                                    <p class="text-[11px] text-pink-100 leading-snug">Satu kumpulan data bisa memiliki satu modus, dua modus (bimodal), atau tidak bermodus.</p>
+                                    <div class="p-2.5 rounded-xl bg-white/10 border border-rose-300/25 font-math text-[11px] space-y-1">
+                                        <p class="text-pink-200 font-bold">Data: 7, 8, 9, 8, 6, 8</p>
+                                        <p>Mo = <b>8</b> (muncul 3 kali)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Konsep 4: Jangkauan & Kuartil -->
+                        <div data-cat="penyebaran" class="concept-card-item h-[250px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                            <div class="card-inner concept-flip-inner">
+                                <div class="card-face glass-card-light p-4 flex flex-col justify-between text-center">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">Konsep 4</span>
+                                        <span class="text-[11px] font-bold text-slate-400">Balik ↻</span>
+                                    </div>
+                                    <div class="my-auto space-y-1.5">
+                                        <p class="text-xs font-extrabold text-rose-700">Jangkauan &amp; Interkuartil</p>
+                                        <p class="font-math text-base sm:text-lg font-extrabold text-slate-900">J = X<sub>maks</sub> &minus; X<sub>min</sub></p>
+                                        <p class="text-[11px] font-semibold text-pink-700">IQR = Q<sub>3</sub> &minus; Q<sub>1</sub></p>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-rose-600">Klik untuk contoh soal &rarr;</span>
+                                </div>
+                                <div class="card-face card-back bg-gradient-to-br from-rose-950 via-pink-950 to-red-950 text-white p-4 border border-rose-400/40 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-extrabold text-rose-300">Penyebaran &bull; Penjelasan</span>
+                                        <span class="text-[11px] text-pink-200">↺</span>
+                                    </div>
+                                    <p class="text-[11px] text-pink-100 leading-snug">Mengukur seberapa jauh data menyebar dari nilai terkecil hingga nilai terbesar.</p>
+                                    <div class="p-2.5 rounded-xl bg-white/10 border border-rose-300/25 font-math text-[11px] space-y-1">
+                                        <p class="text-pink-200 font-bold">Data: 55, 70, 80, 95</p>
+                                        <p>J = 95 &minus; 55 = <b>40</b></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Konsep 5: Ruang Sampel & Titik Sampel -->
+                        <div data-cat="peluang" class="concept-card-item h-[250px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                            <div class="card-inner concept-flip-inner">
+                                <div class="card-face glass-card-light p-4 flex flex-col justify-between text-center">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800 text-[11px] font-extrabold">Konsep 5</span>
+                                        <span class="text-[11px] font-bold text-slate-400">Balik ↻</span>
+                                    </div>
+                                    <div class="my-auto space-y-1.5">
+                                        <p class="text-xs font-extrabold text-pink-700">Ruang Sampel &amp; Titik Sampel</p>
+                                        <p class="font-math text-lg font-extrabold text-slate-900">n(S) = Total Hasil</p>
+                                        <p class="text-[11px] font-semibold text-rose-600">Himpunan semua hasil yang mungkin</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-pink-600">Klik untuk contoh soal &rarr;</span>
+                                </div>
+                                <div class="card-face card-back bg-gradient-to-br from-pink-950 via-rose-950 to-red-950 text-white p-4 border border-pink-400/40 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-extrabold text-pink-300">Ruang Sampel &bull; Contoh</span>
+                                        <span class="text-[11px] text-rose-200">↺</span>
+                                    </div>
+                                    <p class="text-[11px] text-pink-100 leading-snug">Setiap anggota ruang sampel disebut titik sampel.</p>
+                                    <div class="p-2.5 rounded-xl bg-white/10 border border-pink-300/25 font-math text-[11px] space-y-1">
+                                        <p class="text-rose-200 font-bold">2 Koin dilempar:</p>
+                                        <p>S = {AA, AG, GA, GG} &rArr; n(S) = <b>4</b></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Konsep 6: Peluang Empirik -->
+                        <div data-cat="peluang" class="concept-card-item h-[250px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                            <div class="card-inner concept-flip-inner">
+                                <div class="card-face glass-card-light p-4 flex flex-col justify-between text-center">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">Konsep 6</span>
+                                        <span class="text-[11px] font-bold text-slate-400">Balik ↻</span>
+                                    </div>
+                                    <div class="my-auto space-y-1.5">
+                                        <p class="text-xs font-extrabold text-rose-700">Peluang Empirik (Relatif)</p>
+                                        <p class="font-math text-lg font-extrabold text-slate-900">f<sub>rel</sub> = f(A) / N</p>
+                                        <p class="text-[11px] font-semibold text-pink-700">Berdasarkan hasil percobaan nyata</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-rose-600">Klik untuk contoh soal &rarr;</span>
+                                </div>
+                                <div class="card-face card-back bg-gradient-to-br from-rose-950 via-red-950 to-pink-950 text-white p-4 border border-rose-400/40 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-extrabold text-rose-300">Peluang Empirik &bull; Contoh</span>
+                                        <span class="text-[11px] text-pink-200">↺</span>
+                                    </div>
+                                    <p class="text-[11px] text-pink-100 leading-snug">Perbandingan banyak kemunculan kejadian <strong>A</strong> terhadap total percobaan <strong>N</strong>.</p>
+                                    <div class="p-2.5 rounded-xl bg-white/10 border border-rose-300/25 font-math text-[11px] space-y-1">
+                                        <p class="text-pink-200 font-bold">20x lempar koin, Gambar 9x:</p>
+                                        <p>P<sub>emp</sub>(G) = <b>9 / 20</b> = 0,45</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Konsep 7: Peluang Teoretik -->
+                        <div data-cat="peluang" class="concept-card-item h-[250px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                            <div class="card-inner concept-flip-inner">
+                                <div class="card-face glass-card-light p-4 flex flex-col justify-between text-center">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-extrabold">Konsep 7</span>
+                                        <span class="text-[11px] font-bold text-slate-400">Balik ↻</span>
+                                    </div>
+                                    <div class="my-auto space-y-1.5">
+                                        <p class="text-xs font-extrabold text-red-700">Peluang Teoretik</p>
+                                        <p class="font-math text-lg font-extrabold text-slate-900">P(A) = n(A) / n(S)</p>
+                                        <p class="text-[11px] font-semibold text-pink-600">Syarat: setiap titik sampel setara</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-red-600">Klik untuk contoh soal &rarr;</span>
+                                </div>
+                                <div class="card-face card-back bg-gradient-to-br from-red-950 via-rose-950 to-pink-950 text-white p-4 border border-red-400/40 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-extrabold text-rose-300">Peluang Teoretik &bull; Contoh</span>
+                                        <span class="text-[11px] text-pink-200">↺</span>
+                                    </div>
+                                    <p class="text-[11px] text-pink-100 leading-snug">Rasio banyak anggota kejadian <strong>A</strong> terhadap total anggota ruang sampel <strong>S</strong>.</p>
+                                    <div class="p-2.5 rounded-xl bg-white/10 border border-red-300/25 font-math text-[11px] space-y-1">
+                                        <p class="text-pink-200 font-bold">Prima pada 1 dadu {2,3,5}:</p>
+                                        <p>P(Prima) = 3 / 6 = <b>1 / 2</b></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Konsep 8: Frekuensi Harapan & Komplemen -->
+                        <div data-cat="peluang" class="concept-card-item h-[250px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                            <div class="card-inner concept-flip-inner">
+                                <div class="card-face glass-card-light p-4 flex flex-col justify-between text-center">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800 text-[11px] font-extrabold">Konsep 8</span>
+                                        <span class="text-[11px] font-bold text-slate-400">Balik ↻</span>
+                                    </div>
+                                    <div class="my-auto space-y-1.5">
+                                        <p class="text-xs font-extrabold text-pink-700">Frekuensi Harapan &amp; Komplemen</p>
+                                        <p class="font-math text-base sm:text-lg font-extrabold text-slate-900">F<sub>h</sub> = n &times; P(A)</p>
+                                        <p class="text-[11px] font-semibold text-rose-600">P(A<sup>c</sup>) = 1 &minus; P(A)</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-pink-600">Klik untuk contoh soal &rarr;</span>
+                                </div>
+                                <div class="card-face card-back bg-gradient-to-br from-pink-950 via-rose-950 to-red-950 text-white p-4 border border-pink-400/40 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-extrabold text-pink-300">Frekuensi Harapan &bull; Contoh</span>
+                                        <span class="text-[11px] text-rose-200">↺</span>
+                                    </div>
+                                    <p class="text-[11px] text-pink-100 leading-snug">Perkiraan banyaknya kejadian muncul dari <strong>n</strong> kali percobaan.</p>
+                                    <div class="p-2.5 rounded-xl bg-white/10 border border-pink-300/25 font-math text-[11px] space-y-1">
+                                        <p class="text-rose-200 font-bold">120x lempar dadu, muncul angka 6:</p>
+                                        <p>F<sub>h</sub> = 120 &times; (1/6) = <b>20 kali</b></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 5: MASALAH DAN PENYELESAIAN MENGGUNAKAN METODE ANALISIS DATA & PELUANG (FLIP 3D)
+             ===================================================================== -->
+        <section id="page-5" class="lkpd-page hidden page-enter flex-1 flex flex-col justify-between">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-rose-500/30 border border-rose-300/40 text-rose-100 text-xs font-extrabold">
+                        Halaman 5 dari 9 &bull; Masalah &amp; Metode Penyelesaian
+                    </span>
+                    <span class="text-xs font-semibold text-pink-200">Klik Kartu 3D untuk Melihat Solusi</span>
+                </div>
+
+                <!-- Studi Kasus Kontekstual Utama -->
+                <div class="bg-gradient-to-r from-rose-950/85 via-red-950/80 to-pink-950/85 border border-pink-400/35 rounded-2xl p-5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-rose-300 mb-1">Studi Kasus Kontekstual Sekolah:</p>
+                    <p class="text-sm sm:text-base font-bold text-white leading-relaxed">
+                        Dalam seleksi OSN Matematika SMP, nilai rata-rata <strong>8 siswa putri</strong> adalah <strong>85</strong>, sedangkan nilai rata-rata <strong>12 siswa putra</strong> adalah <strong>80</strong>. Dari seluruh 20 peserta tersebut, dipilih 1 siswa secara acak sebagai ketua tim.
+                    </p>
+                    <div class="mt-3 flex flex-wrap gap-2 font-math text-xs font-bold">
+                        <span class="px-3 py-1 rounded-lg bg-rose-500/35 text-pink-100 border border-pink-300/35">Data: n<sub>1</sub>=8 (x&#772;<sub>1</sub>=85), n<sub>2</sub>=12 (x&#772;<sub>2</sub>=80)</span>
+                        <span class="px-3 py-1 rounded-lg bg-pink-500/35 text-rose-100 border border-rose-300/35">Ruang Sampel: n(S) = 20 siswa</span>
+                    </div>
+                </div>
+
+                <!-- 4 Kartu Flip 3D Metode Penyelesaian Analisis Data & Peluang -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Metode 1: Rata-rata Gabungan -->
+                    <div class="h-[265px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                        <div class="card-inner">
+                            <div class="card-face glass-card-light p-5 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">Metode 1: Rata-rata Gabungan</span>
+                                    <span class="text-xs font-bold text-slate-400">Klik Balik ↻</span>
+                                </div>
+                                <div class="my-auto">
+                                    <h3 class="text-lg font-extrabold text-slate-900 mb-1">x&#772;<sub>gab</sub> = (n<sub>1</sub>&middot;x&#772;<sub>1</sub> + n<sub>2</sub>&middot;x&#772;<sub>2</sub>) / (n<sub>1</sub> + n<sub>2</sub>)</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        Menggabungkan jumlah total nilai dari dua kelompok data berbeda lalu membaginya dengan total seluruh anggota kelompok.
+                                    </p>
+                                </div>
+                                <p class="text-xs font-bold text-rose-700">Klik kartu untuk melihat penyelesaian studi kasus &rarr;</p>
+                            </div>
+                            <div class="card-face card-back bg-gradient-to-br from-rose-950 via-red-950 to-pink-950 text-white p-5 border border-rose-400/40 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-rose-300">Solusi Rata-rata Gabungan Tim</span>
+                                    <span class="text-xs text-pink-200">Kembali ↺</span>
+                                </div>
+                                <div class="text-xs space-y-1.5 font-math leading-relaxed">
+                                    <p>1. Total nilai putri = 8 &times; 85 = 680</p>
+                                    <p>2. Total nilai putra = 12 &times; 80 = 960</p>
+                                    <p>3. x&#772;<sub>gab</sub> = (680 + 960) / (8 + 12) = 1640 / 20 = <b>82</b>.</p>
+                                </div>
+                                <span class="text-[11px] text-pink-300 font-bold">Rata-rata gabungan seluruh 20 siswa adalah 82!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metode 2: Kuartil & Jangkauan Interkuartil -->
+                    <div class="h-[265px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                        <div class="card-inner">
+                            <div class="card-face glass-card-light p-5 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-800 text-xs font-extrabold">Metode 2: Kuartil &amp; Interkuartil</span>
+                                    <span class="text-xs font-bold text-slate-400">Klik Balik ↻</span>
+                                </div>
+                                <div class="my-auto">
+                                    <h3 class="text-lg font-extrabold text-slate-900 mb-1">Q<sub>1</sub>, Q<sub>2</sub> (Median), Q<sub>3</sub> &amp; IQR</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        Mengurutkan data lalu membagi menjadi 4 bagian sama banyak untuk menemukan <span class="font-math font-bold">Q<sub>1</sub></span>, <span class="font-math font-bold">Q<sub>2</sub></span>, <span class="font-math font-bold">Q<sub>3</sub></span>, serta <span class="font-math font-bold">IQR = Q<sub>3</sub> &minus; Q<sub>1</sub></span>.
+                                    </p>
+                                </div>
+                                <p class="text-xs font-bold text-pink-700">Klik kartu untuk melihat contoh penyelesaian &rarr;</p>
+                            </div>
+                            <div class="card-face card-back bg-gradient-to-br from-pink-950 via-rose-950 to-red-950 text-white p-5 border border-pink-400/40 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-pink-300">Penerapan Kuartil Data Terurut</span>
+                                    <span class="text-xs text-rose-200">Kembali ↺</span>
+                                </div>
+                                <div class="text-xs space-y-1.5 font-math leading-relaxed">
+                                    <p>Data skor 7 siswa: 72, 76, 80, 84, 88, 90, 94</p>
+                                    <p>1. Median (Q<sub>2</sub>) = data ke-4 = <b>84</b></p>
+                                    <p>2. Q<sub>1</sub> = <b>76</b>, Q<sub>3</sub> = <b>90</b> &rArr; IQR = 90 &minus; 76 = <b>14</b></p>
+                                </div>
+                                <span class="text-[11px] text-rose-300 font-bold">Selalu urutkan data dari terkecil ke terbesar!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metode 3: Diagram Pohon & Tabel Ruang Sampel -->
+                    <div class="h-[265px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                        <div class="card-inner">
+                            <div class="card-face glass-card-light p-5 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-extrabold">Metode 3: Tabel &amp; Diagram Ruang Sampel</span>
+                                    <span class="text-xs font-bold text-slate-400">Klik Balik ↻</span>
+                                </div>
+                                <div class="my-auto">
+                                    <h3 class="text-lg font-extrabold text-slate-900 mb-1">n(S) = n<sub>1</sub> &times; n<sub>2</sub></h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        Menyusun tabel silang atau aturan perkalian untuk mencacah seluruh titik sampel pada pelemparan 2 dadu atau kombinasi koin &amp; dadu.
+                                    </p>
+                                </div>
+                                <p class="text-xs font-bold text-red-700">Klik kartu untuk melihat contoh penyelesaian &rarr;</p>
+                            </div>
+                            <div class="card-face card-back bg-gradient-to-br from-red-950 via-rose-950 to-pink-950 text-white p-5 border border-red-400/40 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-rose-300">Penerapan Pelemparan 2 Dadu</span>
+                                    <span class="text-xs text-pink-200">Kembali ↺</span>
+                                </div>
+                                <div class="text-xs space-y-1.5 font-math leading-relaxed">
+                                    <p>Soal: Peluang jumlah mata dadu = 8 pada 2 dadu?</p>
+                                    <p>1. n(S) = 6 &times; 6 = 36 titik sampel.</p>
+                                    <p>2. A = {(2,6),(3,5),(4,4),(5,3),(6,2)} &rArr; n(A) = 5</p>
+                                    <p>3. P(A) = <b>5 / 36</b></p>
+                                </div>
+                                <span class="text-[11px] text-pink-300 font-bold">Pasangan (3,5) dan (5,3) dihitung berbeda!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metode 4: Peluang Teoretik & Komplemen -->
+                    <div class="h-[265px] perspective-container cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('is-flipped')">
+                        <div class="card-inner">
+                            <div class="card-face glass-card-light p-5 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">Metode 4: Peluang &amp; Komplemen</span>
+                                    <span class="text-xs font-bold text-slate-400">Klik Balik ↻</span>
+                                </div>
+                                <div class="my-auto">
+                                    <h3 class="text-lg font-extrabold text-slate-900 mb-1">P(A) = n(A)/n(S) &amp; P(A<sup>c</sup>) = 1 &minus; P(A)</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        Menghitung peluang terpilihnya suatu unsur secara acak serta peluang kejadian lawannya (<span class="font-math font-bold">komplemen</span>).
+                                    </p>
+                                </div>
+                                <p class="text-xs font-bold text-rose-700">Klik kartu untuk melihat solusi ketua tim &rarr;</p>
+                            </div>
+                            <div class="card-face card-back bg-gradient-to-br from-rose-950 via-pink-950 to-red-950 text-white p-5 border border-rose-400/40 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-rose-300">Solusi Peluang Ketua Tim Studi Kasus</span>
+                                    <span class="text-xs text-pink-200">Kembali ↺</span>
+                                </div>
+                                <div class="text-xs space-y-1.5 font-math leading-relaxed">
+                                    <p>1. Peluang terpilih putri: P(Putri) = 8 / 20 = <b>2 / 5</b></p>
+                                    <p>2. Peluang bukan putri (putra): P(Putra) = 1 &minus; 2/5 = <b>3 / 5</b></p>
+                                </div>
+                                <span class="text-[11px] text-pink-300 font-bold">Jumlah peluang kejadian dan komplemennya = 1!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 6: EVALUASI (10 SOAL ANALISIS DATA & PELUANG + PEMBAHASAN)
+             ===================================================================== -->
+        <section id="page-6" class="lkpd-page hidden page-enter flex-1 flex flex-col justify-between">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-8 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-pink-500/30 border border-pink-300/40 text-pink-100 text-xs font-extrabold">
+                        Halaman 6 dari 9 &bull; Evaluasi Pemahaman
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span id="eval-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-white/15 text-white">Soal 1 / 10</span>
+                        <span id="eval-score-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 text-white">Skor: 0</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-white/15 h-2 rounded-full overflow-hidden">
+                    <div id="eval-progress" class="h-full bg-gradient-to-r from-rose-400 via-red-400 to-pink-400 transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- Active Quiz View -->
+                <div id="eval-active-box" class="space-y-4">
+                    <div class="glass-card-light rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span id="eval-method-tag" class="text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-800">Analisis Data</span>
+                            <span id="eval-level-tag" class="text-xs font-bold text-pink-700">Level: Dasar</span>
+                        </div>
+                        <p id="eval-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></p>
+                        <div id="eval-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Pembahasan Box (Langsung muncul setiap soal dijawab) -->
+                    <div id="eval-explanation-box" class="hidden glass-card-light rounded-2xl p-4 sm:p-5 border-l-4 border-l-rose-500">
+                        <p id="eval-feedback-title" class="text-xs sm:text-sm font-extrabold mb-1"></p>
+                        <div id="eval-steps-text" class="text-xs sm:text-sm text-slate-700 space-y-1"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3">
+                        <button type="button" onclick="resetEvaluasi()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition">
+                            Ulangi Evaluasi
+                        </button>
+                        <button type="button" id="btn-eval-next" onclick="nextEvalQuestion()" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 disabled:opacity-40 text-white font-extrabold text-xs sm:text-sm shadow-lg transition">
+                            Soal Berikutnya &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary View -->
+                <div id="eval-summary-box" class="hidden glass-card-light rounded-2xl p-6 text-center space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-rose-600 via-red-500 to-pink-500 text-white flex items-center justify-center shadow-lg">
+                        <i data-lucide="award" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-slate-900">Evaluasi Analisis Data &amp; Peluang Selesai! 🎉</h3>
+                    <p id="eval-summary-msg" class="text-sm text-slate-600"></p>
+                    <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto">
+                        <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-200">
+                            <p class="text-xs font-bold text-pink-700">Nilai Akhir</p>
+                            <p id="eval-final-score" class="text-2xl font-extrabold text-pink-950">0</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+                            <p class="text-xs font-bold text-rose-700">Jawaban Benar</p>
+                            <p id="eval-final-correct" class="text-2xl font-extrabold text-rose-950">0 / 10</p>
+                        </div>
+                    </div>
+                    <div class="pt-2 flex flex-wrap justify-center gap-3">
+                        <button type="button" onclick="resetEvaluasi()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+                            Kerjakan Ulang
+                        </button>
+                        <button type="button" onclick="goToPage(7)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 text-white text-xs font-extrabold shadow-md transition">
+                            Lanjut ke Halaman 7: Refleksi &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 7: REFLEKSI, GOOGLE APPS SCRIPT & CETAK PDF
+             ===================================================================== -->
+        <section id="page-7" class="lkpd-page hidden page-enter flex-1 flex flex-col justify-between">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-rose-500/30 border border-rose-300/40 text-rose-100 text-xs font-extrabold">
+                        Halaman 7 dari 9 &bull; Refleksi &amp; Pengumpulan Hasil
+                    </span>
+                    <span class="text-xs font-semibold text-pink-200">Tutor: Nadiva Angel</span>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-1">Refleksi Pembelajaran Analisis Data &amp; Peluang 🌸</h2>
+                    <p class="text-xs sm:text-sm text-pink-100/85">
+                        Saya mengevaluasi pemahaman setelah belajar bersama <strong>Nadiva Angel</strong>, lalu mengirimkan rekap hasil ke Google Sheets atau menyimpan laporan sebagai PDF.
+                    </p>
+                </div>
+
+                <!-- 3 Kartu Pastel Pengingat & Penyemangat Belajar Matematika di Kelas -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="pastel-card-blue rounded-2xl p-4 text-center transition-transform hover:-translate-y-1">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">Fokus &amp; Teliti 🌹</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Sebelum mengirim hasil, saya memastikan identitas lengkap dan memeriksa kembali perhitungan rata-rata maupun peluang.
+                        </p>
+                    </div>
+
+                    <div class="pastel-card-pink rounded-2xl p-4 text-center transition-transform hover:-translate-y-1">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">Napas Pelan 🌸</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Saya tarik napas pelan sejenak setelah menuntaskan 10 soal evaluasi. Konsistensi berlatih membuat saya makin percaya diri.
+                        </p>
+                    </div>
+
+                    <div class="pastel-card-purple rounded-2xl p-4 text-center transition-transform hover:-translate-y-1">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">Saya Hebat ⭐</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Saya bangga sudah semangat belajar matematika di kelas bersama Nadiva Angel hari ini! ❤️
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Pilihan Tingkat Pemahaman -->
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-rose-200 mb-2">1. Bagaimana tingkat pemahaman saya terhadap materi Analisis Data &amp; Peluang hari ini?</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button type="button" onclick="selectRefleksiMood(this, 'Perlu Bimbingan Lanjut')" class="ref-mood-btn p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-300/25 text-xs font-bold text-white transition">
+                            🌱 Perlu Bimbingan
+                        </button>
+                        <button type="button" onclick="selectRefleksiMood(this, 'Cukup Memahami Konsep')" class="ref-mood-btn p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-300/25 text-xs font-bold text-white transition">
+                            💡 Cukup Paham
+                        </button>
+                        <button type="button" onclick="selectRefleksiMood(this, 'Sangat Paham Materi')" class="ref-mood-btn p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-300/25 text-xs font-bold text-white transition">
+                            🔥 Sangat Paham
+                        </button>
+                        <button type="button" onclick="selectRefleksiMood(this, 'Siap Soal Tantangan HOTS')" class="ref-mood-btn p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-300/25 text-xs font-bold text-white transition">
+                            🚀 Siap Tantangan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pertanyaan Refleksi -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-pink-200 mb-1.5">2. Bagian atau metode mana yang paling saya sukai? Mengapa?</label>
+                        <textarea id="ref-favorite-method" rows="3" placeholder="Contoh: Saya menyukai menghitung Mean, Median, dan Peluang Teoretik karena..." class="w-full p-3 rounded-xl bg-white/10 border border-pink-300/35 text-white placeholder-pink-200/50 text-xs sm:text-sm focus:outline-none focus:border-rose-300"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pink-200 mb-1.5">3. Bagian materi mana yang masih terasa menantang bagi saya?</label>
+                        <textarea id="ref-challenge-note" rows="3" placeholder="Tuliskan catatan atau pertanyaan saya untuk Nadiva Angel..." class="w-full p-3 rounded-xl bg-white/10 border border-pink-300/35 text-white placeholder-pink-200/50 text-xs sm:text-sm focus:outline-none focus:border-rose-300"></textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons: Send to Google Sheets & Print PDF -->
+                <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
+                    <button type="button" id="btn-send-sheets" onclick="submitToGoogleSheets()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Kirim Hasil ke Google Sheets</span>
+                    </button>
+                    <button type="button" onclick="printLkpdPdf()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-rose-300/45 text-white font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="printer" class="w-4 h-4 text-rose-200"></i>
+                        <span>Cetak / Simpan Laporan PDF</span>
+                    </button>
+                </div>
+                <p id="sheets-submit-status" class="text-xs font-semibold text-pink-200"></p>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 8: PENGINGAT & MOOD BOOSTER BELAJAR ANALISIS DATA & PELUANG
+             ===================================================================== -->
+        <section id="page-8" class="lkpd-page hidden page-enter flex-1 flex flex-col justify-between">
+            <div class="max-w-xl w-full mx-auto bg-gradient-to-b from-rose-50/95 via-white to-pink-50/95 text-slate-900 rounded-[2.25rem] p-6 sm:p-8 shadow-2xl border-2 border-pink-200/90 space-y-5">
+                <!-- Header Label -->
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-rose-700">
+                        PENGINGAT &amp; MOOD BOOSTER
+                    </p>
+                    <span class="px-3 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">
+                        Halaman 8 dari 9
+                    </span>
+                </div>
+
+                <!-- Main Title -->
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+                        Terima Kasih Sudah Bertahan Sejauh Ini ✨
+                    </h2>
+                </div>
+
+                <!-- Main Warm Appreciation Box -->
+                <div class="rounded-3xl bg-rose-50/85 border border-rose-200/80 p-5 shadow-sm">
+                    <p class="text-xs sm:text-sm text-slate-800 font-semibold leading-relaxed">
+                        Duduk menyimak materi Analisis Data &amp; Peluang, mengurutkan data satu per satu, dan mencacah titik sampel sambil menjaga fokus di kelas itu bukan hal yang mudah. Kalau pelajaran hari ini terasa menantang, pelan-pelan saja—saya sudah melakukan yang terbaik.
+                    </p>
+                </div>
+
+                <!-- 3 Pastel Mini Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="pastel-card-blue rounded-2xl p-4 text-center">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 mb-1.5 leading-snug">
+                            Stay Hydrated 💧
+                        </h3>
+                        <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+                            Sempatkan teguk air putih saat jeda latihan soal statistika &amp; peluang agar fokus tetap segar ya.
+                        </p>
+                    </div>
+
+                    <div class="pastel-card-pink rounded-2xl p-4 text-center">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 mb-1.5 leading-snug">
+                            Napas Pelan 🌸
+                        </h3>
+                        <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+                            Tarik napas pelan sebentar kalau daftar data atau ruang sampel terasa panjang.
+                        </p>
+                    </div>
+
+                    <div class="pastel-card-purple rounded-2xl p-4 text-center">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 mb-1.5 leading-snug">
+                            Saya Keren ⭐
+                        </h3>
+                        <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+                            Tetap sabar dan jangan lupa tersenyum manis di kelas matematika hari ini ya!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Classroom Situation Selector Box -->
+                <div class="rounded-3xl bg-pink-50/80 border border-pink-200/85 p-4 sm:p-5 space-y-3.5 shadow-sm">
+                    <p class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <span>💬</span>
+                        <span>Saya lagi di momen belajar Analisis Data &amp; Peluang yang mana?</span>
+                    </p>
+
+                    <!-- 2x2 Interactive Situation Buttons -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="selectClassroomMoodStage(0)" id="mood-stage-btn-0" class="mood-stage-btn px-3 py-3 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 text-white font-extrabold text-xs shadow-md transition active:scale-95 text-center">
+                            Data Angkanya Banyak Banget
+                        </button>
+                        <button type="button" onclick="selectClassroomMoodStage(1)" id="mood-stage-btn-1" class="mood-stage-btn px-3 py-3 rounded-2xl bg-white hover:bg-pink-50 border border-pink-200 text-slate-800 font-bold text-xs shadow-sm transition active:scale-95 text-center">
+                            Tangan Mulai Pegal Nulis
+                        </button>
+                        <button type="button" onclick="selectClassroomMoodStage(2)" id="mood-stage-btn-2" class="mood-stage-btn px-3 py-3 rounded-2xl bg-white hover:bg-pink-50 border border-pink-200 text-slate-800 font-bold text-xs shadow-sm transition active:scale-95 text-center">
+                            Ruang Sampel 2 Dadu Bikin Pusing
+                        </button>
+                        <button type="button" onclick="selectClassroomMoodStage(3)" id="mood-stage-btn-3" class="mood-stage-btn px-3 py-3 rounded-2xl bg-white hover:bg-pink-50 border border-pink-200 text-slate-800 font-bold text-xs shadow-sm transition active:scale-95 text-center">
+                            Lupa Urutkan Data Pas Median
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Encouragement Card -->
+                    <div class="rounded-2xl bg-white border-l-4 border-l-rose-500 border border-pink-200/70 p-4 shadow-sm space-y-1.5">
+                        <h4 id="mood-stage-title" class="text-xs sm:text-sm font-extrabold text-rose-700">
+                            Coret pelan satu per satu saat mengurutkan ya! 📊
+                        </h4>
+                        <p id="mood-stage-desc" class="text-xs text-slate-700 leading-relaxed">
+                            Kecepatan memang penting, tapi jangan panik ya. Tandai setiap angka yang sudah ditulis ulang agar tidak ada data yang terlewat, tahu-tahu semuanya sudah rapi!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (Kembali & Lanjut ke Halaman 9) -->
+                <div class="flex items-center gap-3 pt-1">
+                    <button type="button" onclick="goToPage(7)" class="px-5 py-3.5 rounded-2xl bg-white hover:bg-pink-50 border border-pink-200 text-slate-800 font-extrabold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                        &larr; Kembali
+                    </button>
+                    <button type="button" onclick="goToPage(9)" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-rose-500/30 transition active:scale-95">
+                        Lanjut ke Self-Reward &rarr;
+                    </button>
+                </div>
+
+                <!-- Warm Signature Footer -->
+                <div class="pt-3 border-t border-pink-200/80 text-center">
+                    <p class="text-xs font-bold text-slate-500">
+                        Salam hangat, <span class="text-rose-700 font-extrabold">Nadiva Angel</span> ❤️
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 9: PENUTUP & KLAIM SELF-REWARD (DENGAN KATA ACAK TIAP SISWA)
+             ===================================================================== -->
+        <section id="page-9" class="lkpd-page hidden page-enter flex-1 flex flex-col justify-between">
+            <div class="max-w-xl w-full mx-auto bg-gradient-to-b from-rose-50/95 via-white to-pink-50/95 text-slate-900 rounded-[2.25rem] p-6 sm:p-8 shadow-2xl border-2 border-pink-200/90 space-y-5 relative overflow-hidden">
+                <!-- Top Accent Gradient Strip -->
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-600 via-red-500 to-pink-500"></div>
+
+                <!-- Top Pill Header & Step Indicator (07 08 09) -->
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-extrabold tracking-wider uppercase">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                        <span>MATH BOOSTER &bull; KELAS VIII</span>
+                    </div>
+
+                    <div class="flex items-center gap-1 bg-pink-50/90 border border-pink-200/80 rounded-full p-1 text-[11px] font-extrabold">
+                        <button type="button" onclick="goToPage(7)" class="px-2.5 py-0.5 rounded-full text-slate-500 hover:text-rose-700 transition">07</button>
+                        <button type="button" onclick="goToPage(8)" class="px-2.5 py-0.5 rounded-full text-slate-500 hover:text-rose-700 transition">08</button>
+                        <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 text-white shadow-sm">09</span>
+                    </div>
+                </div>
+
+                <!-- Rose Badge -->
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-300/80 text-rose-800 text-[11px] font-extrabold tracking-wider uppercase shadow-sm">
+                        SEMANGAT &amp; TERIMA KASIH ✨
+                    </span>
+                </div>
+
+                <!-- Main Closing Appreciation Card -->
+                <div class="rounded-3xl bg-white border border-pink-200/80 p-5 sm:p-6 shadow-sm space-y-3">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-rose-900 leading-snug">
+                        Terima Kasih, Semangat Terus Belajarnya Ya! 🌸
+                    </h2>
+
+                    <p class="text-xs sm:text-sm text-slate-700 font-semibold leading-relaxed">
+                        Terima kasih banyak atas fokus, ketelitian, dan antusiasme saya selama mempelajari materi <strong>Analisis Data &amp; Peluang</strong> di kelas hari ini. Senang sekali bisa berproses dan berlatih soal bersama teman-teman hebat di kelas!
+                    </p>
+
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Setiap siswa berhak mendapatkan kata apresiasi acak yang unik sebagai bukti keberhasilan menuntaskan pembelajaran hari ini. Klik tombol di bawah untuk mengklaim kata hadiah acak milik saya!
+                    </p>
+                </div>
+
+                <!-- Pocket Voucher / Self-Reward Ticket Box with Random Word per Student -->
+                <div class="relative rounded-3xl bg-gradient-to-b from-rose-50/90 to-pink-50/75 border-2 border-rose-500 p-5 text-center space-y-3 shadow-sm">
+                    <!-- Ticket Cutout Notches Left & Right -->
+                    <span class="w-4 h-4 rounded-full bg-white border-r-2 border-rose-500 absolute top-1/2 -left-2 -translate-y-1/2"></span>
+                    <span class="w-4 h-4 rounded-full bg-white border-l-2 border-rose-500 absolute top-1/2 -right-2 -translate-y-1/2"></span>
+
+                    <p class="text-[11px] font-extrabold tracking-widest uppercase text-slate-600">
+                        POCKET VOUCHER &bull; SELF-REWARD UNIK SISWA
+                    </p>
+
+                    <div>
+                        <button type="button" id="btn-claim-reward" onclick="claimSelfReward()" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-rose-600/25 transition transform hover:scale-105 active:scale-95">
+                            <span id="reward-btn-text">KLAIM SELF-REWARD 🎁</span>
+                        </button>
+                    </div>
+
+                    <!-- Random Word Ticket Reveal Box -->
+                    <div id="reward-word-box" class="hidden mx-auto max-w-sm rounded-2xl bg-white border-2 border-dashed border-rose-400 p-3.5 shadow-sm space-y-1">
+                        <p class="text-[10px] font-extrabold uppercase tracking-widest text-rose-700">Kata Apresiasi Acak Milik Saya:</p>
+                        <p id="reward-random-word" class="font-math text-base sm:text-lg font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-700 via-red-600 to-pink-600 tracking-wide"></p>
+                        <p id="reward-voucher-idea" class="text-xs font-semibold text-slate-700"></p>
+                    </div>
+
+                    <p id="reward-status-desc" class="text-xs font-extrabold text-rose-800 leading-relaxed max-w-sm mx-auto">
+                        Klik tombol di atas untuk mengklaim kata apresiasi acak dan hadiah diri setelah menuntaskan pembelajaran hari ini!
+                    </p>
+                </div>
+
+                <!-- Bottom Action Buttons (Kembali & Ulangi dari Awal) -->
+                <div class="flex items-center gap-3 pt-1">
+                    <button type="button" onclick="goToPage(8)" class="px-5 py-3.5 rounded-2xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-800 font-extrabold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                        &larr; Kembali
+                    </button>
+                    <button type="button" onclick="finishAllLessons()" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-rose-500/30 transition active:scale-95">
+                        Ulangi dari Awal &#8634;
+                    </button>
+                </div>
+
+                <!-- Warm Signature Footer -->
+                <div class="pt-3 border-t border-pink-200/80 text-center">
+                    <p class="text-xs font-bold text-slate-500">
+                        Salam hangat, <span class="text-rose-700 font-extrabold">Nadiva Angel</span> ❤️
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOTTOM PAGE STEPPER CONTROLS -->
+        <div class="mt-5 flex items-center justify-between gap-3">
+            <button type="button" id="btn-prev-page" onclick="changePage(-1)" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 disabled:opacity-35 border border-pink-300/25 text-white font-bold text-xs sm:text-sm transition">
+                &larr; Halaman Sebelumnya
+            </button>
+            <span id="bottom-page-indicator" class="text-xs font-extrabold text-rose-200">Halaman 1 / 9</span>
+            <button type="button" id="btn-next-page" onclick="changePage(1)" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 hover:opacity-95 disabled:opacity-35 text-white font-extrabold text-xs sm:text-sm shadow-md transition">
+                Halaman Selanjutnya &rarr;
+            </button>
+        </div>
+    </div>
+
+    <footer class="no-print w-full max-w-5xl mx-auto px-4 py-4 text-center">
+        <p class="text-xs text-pink-200/85">e-LKPD Interaktif Analisis Data &amp; Peluang Kelas VIII SMP &bull; Tutor: <span class="text-rose-200 font-extrabold">Nadiva Angel</span></p>
+    </footer>
+
+    <!-- PRINT PDF TEMPLATE -->
+    <div id="print-report-sheet">
+        <div style="border-bottom: 2px solid #e11d48; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between;">
+            <div>
+                <h1 style="font-size: 18px; font-weight: 800; color: #be123c; margin: 0;">LAPORAN HASIL e-LKPD ANALISIS DATA &amp; PELUANG KELAS VIII</h1>
+                <p style="font-size: 12px; color: #db2777; font-weight: 700; margin: 3px 0 0 0;">Tutor: Nadiva Angel</p>
+            </div>
+            <div style="text-align: right; font-size: 11px; color: #475569;">
+                <p id="print-timestamp" style="margin: 0;"></p>
+            </div>
+        </div>
+        <table style="width: 100%; font-size: 12px; border-collapse: collapse; margin-bottom: 14px; background: #fff1f2; border: 1px solid #fecdd3;">
+            <tr>
+                <td style="padding: 6px 10px; font-weight: 700;">Nama Siswa:</td>
+                <td style="padding: 6px 10px;" id="print-student-name">-</td>
+                <td style="padding: 6px 10px; font-weight: 700;">Skor Evaluasi:</td>
+                <td style="padding: 6px 10px; font-weight: 800; color: #be123c;" id="print-eval-score">0</td>
+            </tr>
+            <tr>
+                <td style="padding: 6px 10px; font-weight: 700;">Kelas / Absen:</td>
+                <td style="padding: 6px 10px;" id="print-student-class">-</td>
+                <td style="padding: 6px 10px; font-weight: 700;">Refleksi Pemahaman:</td>
+                <td style="padding: 6px 10px;" id="print-ref-mood">-</td>
+            </tr>
+        </table>
+        <div style="font-size: 12px; margin-bottom: 14px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;">
+            <p style="margin: 0 0 4px 0;"><strong>Metode Favorit Saya:</strong> <span id="print-ref-method">-</span></p>
+            <p style="margin: 0 0 4px 0;"><strong>Catatan Tantangan Saya:</strong> <span id="print-ref-challenge">-</span></p>
+            <p style="margin: 0;"><strong>Kata Self-Reward Unik:</strong> <span id="print-self-reward">-</span></p>
+        </div>
+        <h2 style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">Rekap Jawaban &amp; Pembahasan Evaluasi (10 Soal)</h2>
+        <div id="print-eval-list" style="font-size: 11.5px;"></div>
+    </div>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-_SLiPJa42gYGmadqh0l57-OzYOG9lbOLQoCPSyBiAylB-Yu4ODd3wpkE4QZHMO78dw/exec";
+
+        let currentPage = 1;
+        const totalPages = 9;
+        let selectedRefMood = "";
+        let fetchedStudentsList = [];
+        let stickerToastTimer = null;
+        let isSelfRewardClaimed = false;
+        let claimedRewardWord = "";
+
+        // Apersepsi Dice State
+        let diceTotalRolls = 0;
+        let diceEvenRolls = 0;
+        let diceHistoryArr = [];
+
+        function rollApersepsiDice() {
+            const val = Math.floor(Math.random() * 6) + 1;
+            diceTotalRolls++;
+            if (val % 2 === 0) diceEvenRolls++;
+            diceHistoryArr.push(val);
+
+            const diceBox = document.getElementById('apersepsi-dice-box');
+            diceBox.textContent = val;
+            diceBox.style.transform = "rotate(12deg) scale(1.1)";
+            setTimeout(() => { diceBox.style.transform = "rotate(0deg) scale(1)"; }, 180);
+
+            const empProb = (diceEvenRolls / diceTotalRolls).toFixed(2);
+            document.getElementById('dice-roll-stats').textContent = `Total Lemparan: ${diceTotalRolls} | Genap: ${diceEvenRolls} (P_emp = ${empProb})`;
+            document.getElementById('dice-roll-history').innerHTML = `Riwayat mata dadu saya: <strong>${diceHistoryArr.slice(-14).join(', ')}</strong> &bull; Peluang teoretik mata dadu genap {2, 4, 6} adalah <strong>3/6 = 0,50</strong>.`;
+        }
+
+        function resetApersepsiDice() {
+            diceTotalRolls = 0;
+            diceEvenRolls = 0;
+            diceHistoryArr = [];
+
+            const diceBox = document.getElementById('apersepsi-dice-box');
+            diceBox.textContent = "🎲";
+            diceBox.style.transform = "rotate(-10deg) scale(0.95)";
+            setTimeout(() => { diceBox.style.transform = "rotate(0deg) scale(1)"; }, 180);
+
+            document.getElementById('dice-roll-stats').textContent = "Total Lemparan: 0 | Genap: 0";
+            document.getElementById('dice-roll-history').innerHTML = 'Klik tombol <strong>Lempar Dadu</strong> untuk mencatat mata dadu yang muncul dan membandingkan peluang empirik dengan peluang teoretik (3/6 = 0,5).';
+        }
+
+        // Data Pesan Pengingat & Mood Booster Pembelajaran Analisis Data & Peluang di Kelas (Halaman 8)
+        const classroomMoodStages = [
+            {
+                title: "Coret pelan satu per satu saat mengurutkan ya! 📊",
+                desc: "Kecepatan memang penting, tapi jangan panik ya. Tandai setiap angka yang sudah ditulis ulang agar tidak ada data yang terlewat, tahu-tahu semuanya sudah rapi!"
+            },
+            {
+                title: "Istirahatkan jari sejenak, tetap semangat! ✍️",
+                desc: "Menulis tabel frekuensi dan daftar ruang sampel yang rapi memang butuh ketelitian ekstra. Lemaskan tangan sebentar, tarik napas, lalu lanjutkan perlahan."
+            },
+            {
+                title: "Buat tabel baris dan kolom 1–6 dulu! 🎲",
+                desc: "Untuk pelemparan 2 dadu, cukup bayangkan tabel 6 × 6 = 36 pasangan. Lalu lingkari pasangan yang jumlahnya sesuai soal—soalnya langsung terasa jauh lebih mudah!"
+            },
+            {
+                title: "Tidak apa-apa sempat lupa, itu bagian dari belajar! 💜",
+                desc: "Ingat selalu kata kunci Median = Tengah setelah data diurutkan dari terkecil ke terbesar. Setiap koreksi membuat ketelitian saya makin tajam!"
+            }
+        ];
+
+        function selectClassroomMoodStage(idx) {
+            const stage = classroomMoodStages[idx];
+            if (!stage) return;
+
+            document.querySelectorAll('.mood-stage-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = "mood-stage-btn px-3 py-3 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 text-white font-extrabold text-xs shadow-md transition active:scale-95 text-center";
+                } else {
+                    btn.className = "mood-stage-btn px-3 py-3 rounded-2xl bg-white hover:bg-pink-50 border border-pink-200 text-slate-800 font-bold text-xs shadow-sm transition active:scale-95 text-center";
+                }
+            });
+
+            document.getElementById('mood-stage-title').textContent = stage.title;
+            document.getElementById('mood-stage-desc').textContent = stage.desc;
+        }
+
+        function finishAllLessons() {
+            popStickerToast("Terima kasih sudah belajar bersama Nadiva Angel! ❤️🌸");
+            goToPage(1);
+        }
+
+        // Daftar Kata & Hadiah Apresiasi Acak Unik Tiap Siswa (Halaman 9)
+        const randomRewardPool = [
+            { code: "BINTANG-STATISTIKA", gift: "Jajan camilan favorit sepulang sekolah sambil bersantai tanpa rasa bersalah!" },
+            { code: "SANG-JUARA-PELUANG", gift: "Istirahat 20 menit penuh untuk mendengarkan lagu atau menonton video kesukaan!" },
+            { code: "MASTER-DATA-HEBAT", gift: "Minuman segar favorit setelah kelas selesai sebagai apresiasi kerja keras hari ini!" },
+            { code: "CERDAS-DAN-TELITI", gift: "Beri tepuk tangan bangga untuk diri sendiri dan nikmati waktu santai sore ini!" },
+            { code: "PEJUANG-MATEMATIKA", gift: "Traktir diri sendiri makanan kesukaan karena sudah menuntaskan 9 halaman e-LKPD!" },
+            { code: "GENERASI-ANALITIS", gift: "Bebas sejenak dari layar belajar selama 15 menit untuk meregangkan tubuh dan tersenyum!" },
+            { code: "BERKILAU-SEPERTI-BINTANG", gift: "Catat pencapaian hari ini dan nikmati hidangan penutup favoritmu!" },
+            { code: "HEBAT-TANPA-BATAS", gift: "Waktu berkualitas untuk hobi kesayangan setelah menyelesaikan tugas hari ini!" }
+        ];
+
+        function claimSelfReward() {
+            const btn = document.getElementById('btn-claim-reward');
+            const btnText = document.getElementById('reward-btn-text');
+            const statusDesc = document.getElementById('reward-status-desc');
+            const wordBox = document.getElementById('reward-word-box');
+            const wordText = document.getElementById('reward-random-word');
+            const ideaText = document.getElementById('reward-voucher-idea');
+
+            const studentName = document.getElementById('student-name').value.trim();
+            const studentAbsen = document.getElementById('student-absen').value.trim();
+            const displayWho = studentName ? studentName : "saya";
+
+            // Hasilkan kata acak unik setiap klik / kombinasi siswa
+            const randomItem = randomRewardPool[Math.floor(Math.random() * randomRewardPool.length)];
+            const randomNum = Math.floor(100 + Math.random() * 900);
+            const suffix = studentAbsen ? `-${studentAbsen.replace(/\s+/g, '')}` : `-${randomNum}`;
+            claimedRewardWord = `${randomItem.code}${suffix}`;
+
+            isSelfRewardClaimed = true;
+            btnText.textContent = "SELF-REWARD DIKLAIM! 🎉";
+            btn.className = "inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-rose-600 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-rose-600/30 scale-105 transition";
+
+            wordBox.classList.remove('hidden');
+            wordText.textContent = `✨ ${claimedRewardWord} ✨`;
+            ideaText.textContent = `Voucher Hadiah: ${randomItem.gift}`;
+            statusDesc.textContent = `Sah berlaku hari ini untuk ${displayWho}! Tunjukkan kata acak unik di atas sebagai bukti ketuntasan belajar bersama Nadiva Angel.`;
+
+            popStickerToast(`🎉 Kata Self-Reward saya: ${claimedRewardWord}`);
+        }
+
+        // 10 Soal Evaluasi Analisis Data & Peluang + Pembahasan Lengkap
+        const evalQuestions = [
+            {
+                method: "Ukuran Pemusatan Data (Mean)",
+                level: "Dasar",
+                q: "Nilai ulangan Matematika 5 siswa adalah 75, 80, 85, 90, dan 95. Nilai rata-rata (Mean) kelima siswa tersebut adalah ...",
+                options: ["80", "85", "87", "90"],
+                correct: 1,
+                steps: [
+                    "1. Jumlahkan seluruh data: 75 + 80 + 85 + 90 + 95 = 425.",
+                    "2. Bagi dengan banyak data (n = 5): x&#772; = 425 / 5 = 85."
+                ]
+            },
+            {
+                method: "Ukuran Pemusatan Data (Median)",
+                level: "Dasar",
+                q: "Diketahui data tinggi badan (cm): 152, 160, 155, 158, 165, 150. Median dari data tersebut adalah ...",
+                options: ["155 cm", "156,5 cm", "158 cm", "160 cm"],
+                correct: 1,
+                steps: [
+                    "1. Urutkan data dari terkecil ke terbesar: 150, 152, 155, 158, 160, 165.",
+                    "2. Banyak data genap (n = 6), ambil rata-rata data ke-3 dan ke-4: Me = (155 + 158) / 2 = 156,5 cm."
+                ]
+            },
+            {
+                method: "Ukuran Pemusatan Data (Modus)",
+                level: "Dasar",
+                q: "Data ukuran sepatu 10 siswa adalah: 37, 38, 39, 38, 40, 38, 37, 39, 41, 38. Modus dari data tersebut adalah ...",
+                options: ["37", "38", "39", "40"],
+                correct: 1,
+                steps: [
+                    "1. Hitung frekuensi tiap ukuran: 37 (2x), 38 (4x), 39 (2x), 40 (1x), 41 (1x).",
+                    "2. Nilai yang paling sering muncul adalah 38 (sebanyak 4 kali)."
+                ]
+            },
+            {
+                method: "Ukuran Penyebaran Data (Jangkauan)",
+                level: "Dasar",
+                q: "Suhu udara terendah di suatu kota tercatat 18&deg;C dan suhu tertingginya 33&deg;C. Jangkauan (Range) data suhu tersebut adalah ...",
+                options: ["15&deg;C", "18&deg;C", "25,5&deg;C", "51&deg;C"],
+                correct: 0,
+                steps: [
+                    "1. Gunakan rumus jangkauan: J = X<sub>maks</sub> &minus; X<sub>min</sub>.",
+                    "2. J = 33&deg;C &minus; 18&deg;C = 15&deg;C."
+                ]
+            },
+            {
+                method: "Ukuran Penyebaran Data (Interkuartil)",
+                level: "Menengah",
+                q: "Diketahui data terurut: 60, 65, 70, 75, 80, 85, 90. Jangkauan interkuartil (IQR = Q<sub>3</sub> &minus; Q<sub>1</sub>) adalah ...",
+                options: ["15", "20", "25", "30"],
+                correct: 1,
+                steps: [
+                    "1. Median (Q<sub>2</sub>) berada pada data ke-4 yaitu 75.",
+                    "2. Kuartil bawah Q<sub>1</sub> = 65 (tengah dari 60, 65, 70) dan kuartil atas Q<sub>3</sub> = 85 (tengah dari 80, 85, 90).",
+                    "3. IQR = Q<sub>3</sub> &minus; Q<sub>1</sub> = 85 &minus; 65 = 20."
+                ]
+            },
+            {
+                method: "Peluang Teoretik (Dadu)",
+                level: "Dasar",
+                q: "Sebuah dadu bersisi enam dilempar satu kali. Peluang munculnya mata dadu faktor dari 6 adalah ...",
+                options: ["1 / 6", "1 / 3", "1 / 2", "2 / 3"],
+                correct: 3,
+                steps: [
+                    "1. Ruang sampel S = {1, 2, 3, 4, 5, 6}, sehingga n(S) = 6.",
+                    "2. Faktor dari 6 pada dadu adalah A = {1, 2, 3, 6}, sehingga n(A) = 4.",
+                    "3. P(A) = n(A) / n(S) = 4 / 6 = 2 / 3."
+                ]
+            },
+            {
+                method: "Peluang Empirik (Percobaan)",
+                level: "Menengah",
+                q: "Dalam 50 kali percobaan melempar sebuah uang logam, sisi Angka muncul sebanyak 28 kali. Peluang empirik munculnya sisi Gambar adalah ...",
+                options: ["11 / 25", "14 / 25", "22 / 28", "1 / 2"],
+                correct: 0,
+                steps: [
+                    "1. Banyak kemunculan sisi Gambar = 50 &minus; 28 = 22 kali.",
+                    "2. Peluang empirik Gambar = 22 / 50 = 11 / 25."
+                ]
+            },
+            {
+                method: "Frekuensi Harapan",
+                level: "Menengah",
+                q: "Dua buah uang logam dilempar bersama-sama sebanyak 80 kali. Frekuensi harapan munculnya keduanya sisi Gambar (GG) adalah ...",
+                options: ["10 kali", "20 kali", "40 kali", "60 kali"],
+                correct: 1,
+                steps: [
+                    "1. Ruang sampel 2 koin: S = {AA, AG, GA, GG} &rArr; n(S) = 4, dan P(GG) = 1/4.",
+                    "2. Frekuensi harapan F<sub>h</sub> = n &times; P(GG) = 80 &times; (1/4) = 20 kali."
+                ]
+            },
+            {
+                method: "Rata-rata Gabungan",
+                level: "HOTS",
+                q: "Rata-rata nilai 9 siswa adalah 80. Ketika nilai seorang siswa susulan digabungkan, rata-ratanya menjadi 81. Nilai siswa susulan tersebut adalah ...",
+                options: ["81", "85", "89", "90"],
+                correct: 3,
+                steps: [
+                    "1. Jumlah nilai awal 9 siswa = 9 &times; 80 = 720.",
+                    "2. Jumlah nilai setelah menjadi 10 siswa = 10 &times; 81 = 810.",
+                    "3. Nilai siswa susulan = 810 &minus; 720 = 90."
+                ]
+            },
+            {
+                method: "Peluang Dua Dadu",
+                level: "HOTS",
+                q: "Dua buah dadu dilempar bersamaan satu kali. Peluang munculnya mata dadu berjumlah 9 adalah ...",
+                options: ["1 / 12", "1 / 9", "5 / 36", "1 / 6"],
+                correct: 1,
+                steps: [
+                    "1. Total titik sampel 2 dadu adalah n(S) = 6 &times; 6 = 36.",
+                    "2. Kejadian jumlah 9: A = {(3, 6), (4, 5), (5, 4), (6, 3)} &rArr; n(A) = 4.",
+                    "3. P(A) = 4 / 36 = 1 / 9."
+                ]
+            }
+        ];
+
+        let evalIdx = 0;
+        let evalScore = 0;
+        let evalCorrect = 0;
+        let evalAnswered = false;
+        let evalHistory = [];
+
+        function popStickerToast(msg) {
+            const toast = document.getElementById('sticker-toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(stickerToastTimer);
+            stickerToastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function goToPage(pageNum) {
+            if (pageNum < 1 || pageNum > totalPages) return;
+            currentPage = pageNum;
+
+            document.querySelectorAll('.lkpd-page').forEach((sec, idx) => {
+                if (idx + 1 === currentPage) {
+                    sec.classList.remove('hidden');
+                    sec.classList.add('flex');
+                } else {
+                    sec.classList.add('hidden');
+                    sec.classList.remove('flex');
+                }
+            });
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                if (!btn) continue;
+                if (i === currentPage) {
+                    btn.className = "nav-pill px-3 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 text-white shadow-md";
+                } else {
+                    btn.className = "nav-pill px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-pink-100";
+                }
+            }
+
+            document.getElementById('bottom-page-indicator').textContent = `Halaman ${currentPage} / ${totalPages}`;
+            document.getElementById('btn-prev-page').disabled = currentPage === 1;
+            document.getElementById('btn-next-page').disabled = currentPage === totalPages;
+
+            if (currentPage === 4) updateStatsLab();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function changePage(delta) {
+            goToPage(currentPage + delta);
+        }
+
+        function syncStudentIdentity() {
+            const name = document.getElementById('student-name').value.trim();
+            const cls = document.getElementById('student-class').value.trim();
+            const absen = document.getElementById('student-absen').value.trim();
+            const badge = document.getElementById('header-student-badge');
+            if (name) {
+                badge.textContent = `${name}${cls ? ' (' + cls + (absen ? '/' + absen : '') + ')' : ''}`;
+            } else {
+                badge.textContent = "Siswa: Belum diisi";
+            }
+        }
+
+        async function fetchStudentsFromScript() {
+            const statusEl = document.getElementById('fetch-status-msg');
+            const wrapperEl = document.getElementById('fetched-student-wrapper');
+            const selectEl = document.getElementById('fetched-student-select');
+
+            statusEl.classList.remove('hidden');
+            statusEl.textContent = "⏳ Mengambil data siswa dari server Google Apps Script...";
+            statusEl.className = "text-xs font-bold text-pink-200 animate-pulse";
+
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL);
+                if (!res.ok) throw new Error("Respons jaringan tidak valid");
+                const rawData = await res.json();
+                const list = Array.isArray(rawData) ? rawData : (rawData.data || rawData.students || []);
+
+                if (list.length > 0) {
+                    fetchedStudentsList = list;
+                    selectEl.innerHTML = `<option value="">-- Pilih Nama Saya (${list.length} Siswa) --</option>` +
+                        list.map((item, idx) => {
+                            const nama = item.nama || item.Nama || item.name || `Siswa ${idx + 1}`;
+                            const kelas = item.kelas || item.Kelas || item.class || "";
+                            return `<option value="${idx}">${nama}${kelas ? ' — ' + kelas : ''}</option>`;
+                        }).join('');
+                    wrapperEl.classList.remove('hidden');
+                    statusEl.textContent = `✅ Berhasil memuat ${list.length} data siswa! Silakan pilih nama atau ketik manual di bawah.`;
+                    statusEl.className = "text-xs font-bold text-emerald-300";
+                } else {
+                    statusEl.textContent = "ℹ️ Daftar siswa kosong di server. Silakan isi identitas saya secara manual di bawah.";
+                    statusEl.className = "text-xs font-semibold text-purple-200";
+                }
+            } catch (err) {
+                statusEl.textContent = "ℹ️ Mode input manual aktif. Silakan ketik Nama, Kelas, dan Nomor Absen saya pada kolom di bawah.";
+                statusEl.className = "text-xs font-semibold text-pink-200";
+            }
+        }
+
+        function applyFetchedStudent() {
+            const idx = document.getElementById('fetched-student-select').value;
+            if (idx === "" || !fetchedStudentsList[idx]) return;
+            const item = fetchedStudentsList[idx];
+            document.getElementById('student-name').value = item.nama || item.Nama || item.name || "";
+            document.getElementById('student-class').value = item.kelas || item.Kelas || item.class || "";
+            document.getElementById('student-absen').value = item.absen || item.Absen || item.no || "";
+            syncStudentIdentity();
+        }
+
+        function checkApersepsi(isCorrect, message) {
+            const fb = document.getElementById('apersepsi-feedback');
+            fb.textContent = message;
+            fb.className = isCorrect
+                ? "text-xs font-extrabold text-emerald-300"
+                : "text-xs font-bold text-rose-200";
+        }
+
+        // Kontrol Balik Semua / Reset 8 Kartu Flip 3D Konsep & Filter Kategori Tombol
+        function flipAllConceptCards(shouldFlip) {
+            document.querySelectorAll('.concept-flip-inner').forEach(card => {
+                card.classList.toggle('is-flipped', shouldFlip);
+            });
+        }
+
+        function filterConceptCategory(cat) {
+            const categories = ['all', 'pemusatan', 'penyebaran', 'peluang'];
+            categories.forEach(c => {
+                const btn = document.getElementById(`cat-btn-${c}`);
+                if (!btn) return;
+                if (c === cat) {
+                    btn.className = "concept-cat-btn px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 text-white text-xs font-extrabold shadow-md transition active:scale-95 flex items-center gap-1.5";
+                } else {
+                    btn.className = "concept-cat-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-pink-100 text-xs font-bold border border-pink-300/25 transition active:scale-95 flex items-center gap-1.5";
+                }
+            });
+
+            document.querySelectorAll('.concept-card-item').forEach(card => {
+                const cardCat = card.getAttribute('data-cat');
+                if (cat === 'all' || cardCat === cat) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Laboratorium Statistika & Diagram Batang (Halaman 4)
+        function setStatsPreset(csvStr) {
+            document.getElementById('stats-data-input').value = csvStr;
+            updateStatsLab();
+        }
+
+        function updateStatsLab() {
+            const raw = document.getElementById('stats-data-input').value;
+            const nums = raw.split(',')
+                .map(s => parseFloat(s.trim()))
+                .filter(n => !Number.isNaN(n))
+                .slice(0, 12);
+
+            if (nums.length === 0) return;
+
+            const sorted = [...nums].sort((a, b) => a - b);
+            const sum = sorted.reduce((acc, v) => acc + v, 0);
+            const mean = sum / sorted.length;
+
+            // Median
+            const mid = Math.floor(sorted.length / 2);
+            const median = sorted.length % 2 !== 0
+                ? sorted[mid]
+                : (sorted[mid - 1] + sorted[mid]) / 2;
+
+            // Modus
+            const freqMap = {};
+            let maxFreq = 0;
+            sorted.forEach(v => {
+                freqMap[v] = (freqMap[v] || 0) + 1;
+                if (freqMap[v] > maxFreq) maxFreq = freqMap[v];
+            });
+            const modes = Object.keys(freqMap).filter(k => freqMap[k] === maxFreq);
+            const modusLabel = maxFreq === 1 ? "Tidak ada" : modes.join(', ');
+
+            // Range
+            const range = sorted[sorted.length - 1] - sorted[0];
+
+            document.getElementById('stat-mean-val').textContent = Number(mean.toFixed(2));
+            document.getElementById('stat-median-val').textContent = Number(median.toFixed(2));
+            document.getElementById('stat-modus-val').textContent = modusLabel;
+            document.getElementById('stat-range-val').textContent = Number(range.toFixed(2));
+            document.getElementById('stat-sorted-list').textContent = sorted.join(', ');
+
+            drawStatsBarChart(sorted, mean);
+        }
+
+        function drawStatsBarChart(dataArr, meanVal) {
+            const canvas = document.getElementById('stats-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const padLeft = 38;
+            const padRight = 18;
+            const padTop = 24;
+            const padBottom = 34;
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+
+            const maxVal = Math.max(...dataArr, 100);
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            // Grid lines
+            ctx.strokeStyle = "#fce7f3";
+            ctx.lineWidth = 1;
+            ctx.fillStyle = "#be185d";
+            ctx.font = "bold 10px JetBrains Mono";
+            for (let i = 0; i <= 4; i++) {
+                const yVal = Math.round((maxVal / 4) * i);
+                const yPos = padTop + plotH - (plotH * (i / 4));
+                ctx.beginPath();
+                ctx.moveTo(padLeft, yPos);
+                ctx.lineTo(w - padRight, yPos);
+                ctx.stroke();
+                ctx.fillText(yVal, 6, yPos + 3);
+            }
+
+            // Bars (Red & Pink Gradient)
+            const barGap = 8;
+            const barW = Math.max(14, (plotW - barGap * (dataArr.length + 1)) / dataArr.length);
+            dataArr.forEach((val, idx) => {
+                const barH = (val / maxVal) * plotH;
+                const x = padLeft + barGap + idx * (barW + barGap);
+                const y = padTop + plotH - barH;
+
+                const grad = ctx.createLinearGradient(x, y, x, padTop + plotH);
+                grad.addColorStop(0, "#e11d48");
+                grad.addColorStop(0.5, "#f43f5e");
+                grad.addColorStop(1, "#f472b6");
+                ctx.fillStyle = grad;
+
+                ctx.beginPath();
+                ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
+                ctx.fill();
+
+                ctx.fillStyle = "#4c0519";
+                ctx.font = "bold 10px JetBrains Mono";
+                ctx.fillText(val, x + barW / 2 - 8, y - 5);
+
+                ctx.fillStyle = "#be123c";
+                ctx.fillText(`X${idx + 1}`, x + barW / 2 - 6, padTop + plotH + 15);
+            });
+
+            // Mean dashed line
+            const meanY = padTop + plotH - (meanVal / maxVal) * plotH;
+            ctx.strokeStyle = "#be123c";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(padLeft, meanY);
+            ctx.lineTo(w - padRight, meanY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = "#be123c";
+            ctx.font = "bold 10px Plus Jakarta Sans";
+            ctx.fillText(`Mean = ${Number(meanVal.toFixed(1))}`, padLeft + 6, Math.max(14, meanY - 5));
+        }
+
+        // Evaluasi Logic
+        function renderEvalQuestion() {
+            const item = evalQuestions[evalIdx];
+            evalAnswered = false;
+            document.getElementById('eval-counter').textContent = `Soal ${evalIdx + 1} / ${evalQuestions.length}`;
+            document.getElementById('eval-progress').style.width = `${((evalIdx + 1) / evalQuestions.length) * 100}%`;
+            document.getElementById('eval-method-tag').textContent = item.method;
+            document.getElementById('eval-level-tag').textContent = `Level: ${item.level}`;
+            document.getElementById('eval-question-text').innerHTML = item.q;
+            document.getElementById('eval-explanation-box').classList.add('hidden');
+            document.getElementById('btn-eval-next').disabled = true;
+            document.getElementById('btn-eval-next').textContent = evalIdx === evalQuestions.length - 1 ? "Lihat Rekap Nilai" : "Soal Berikutnya →";
+
+            const letters = ['A', 'B', 'C', 'D'];
+            document.getElementById('eval-options-grid').innerHTML = item.options.map((opt, idx) => `
+                <button type="button" id="eval-opt-${idx}" onclick="selectEvalOption(${idx})" class="flex items-center gap-3 p-3.5 rounded-xl border-2 border-purple-100 hover:border-pink-500 bg-white text-left transition">
+                    <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <span class="font-math text-sm font-bold text-slate-800">${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectEvalOption(chosenIdx) {
+            if (evalAnswered) return;
+            evalAnswered = true;
+            const item = evalQuestions[evalIdx];
+            const isCorrect = chosenIdx === item.correct;
+
+            if (isCorrect) {
+                evalCorrect++;
+                evalScore += 10;
+            }
+            document.getElementById('eval-score-badge').textContent = `Skor: ${evalScore}`;
+
+            evalHistory.push({
+                no: evalIdx + 1,
+                q: item.q,
+                chosen: item.options[chosenIdx],
+                answer: item.options[item.correct],
+                isCorrect,
+                steps: item.steps
+            });
+
+            item.options.forEach((_, idx) => {
+                const btn = document.getElementById(`eval-opt-${idx}`);
+                btn.disabled = true;
+                if (idx === item.correct) {
+                    btn.className = "flex items-center gap-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-left";
+                } else if (idx === chosenIdx && !isCorrect) {
+                    btn.className = "flex items-center gap-3 p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-left";
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const expBox = document.getElementById('eval-explanation-box');
+            const fbTitle = document.getElementById('eval-feedback-title');
+            fbTitle.textContent = isCorrect ? "✓ Jawaban Saya Benar! (+10 Poin) — Pembahasan:" : "✕ Jawaban Saya Kurang Tepat. Perhatikan Pembahasan:";
+            fbTitle.className = isCorrect ? "text-xs sm:text-sm font-extrabold text-emerald-700 mb-1" : "text-xs sm:text-sm font-extrabold text-rose-700 mb-1";
+            document.getElementById('eval-steps-text').innerHTML = item.steps.map(s => `<p>${s}</p>`).join('');
+            expBox.classList.remove('hidden');
+            document.getElementById('btn-eval-next').disabled = false;
+        }
+
+        function nextEvalQuestion() {
+            if (!evalAnswered) return;
+            if (evalIdx < evalQuestions.length - 1) {
+                evalIdx++;
+                renderEvalQuestion();
+            } else {
+                document.getElementById('eval-active-box').classList.add('hidden');
+                document.getElementById('eval-summary-box').classList.remove('hidden');
+                document.getElementById('eval-final-score').textContent = evalScore;
+                document.getElementById('eval-final-correct').textContent = `${evalCorrect} / ${evalQuestions.length}`;
+                document.getElementById('eval-summary-msg').textContent = evalScore >= 80
+                    ? "Luar biasa! Saya telah menguasai materi Analisis Data & Peluang Kelas VIII dengan sangat baik bersama Nadiva Angel."
+                    : "Saya tetap semangat! Saya akan meninjau kembali kartu konsep pada halaman 4 & 5 serta pembahasan soal.";
+            }
+        }
+
+        function resetEvaluasi() {
+            evalIdx = 0;
+            evalScore = 0;
+            evalCorrect = 0;
+            evalHistory = [];
+            document.getElementById('eval-score-badge').textContent = "Skor: 0";
+            document.getElementById('eval-active-box').classList.remove('hidden');
+            document.getElementById('eval-summary-box').classList.add('hidden');
+            renderEvalQuestion();
+        }
+
+        function selectRefleksiMood(btn, label) {
+            selectedRefMood = label;
+            document.querySelectorAll('.ref-mood-btn').forEach(b => {
+                b.className = "ref-mood-btn p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-300/25 text-xs font-bold text-white transition";
+            });
+            btn.className = "ref-mood-btn p-3 rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 border border-white text-xs font-extrabold text-white shadow-md transition";
+        }
+
+        async function submitToGoogleSheets() {
+            const name = document.getElementById('student-name').value.trim();
+            const cls = document.getElementById('student-class').value.trim();
+            const absen = document.getElementById('student-absen').value.trim();
+            const statusEl = document.getElementById('sheets-submit-status');
+
+            if (!name || !cls) {
+                statusEl.textContent = "⚠️ Harap lengkapi Nama Lengkap dan Kelas saya pada Halaman 1 (Panduan e-LKPD) terlebih dahulu.";
+                statusEl.className = "text-xs font-bold text-amber-300";
+                return;
+            }
+
+            const payload = {
+                tutor: "Nadiva Angel",
+                materi: "Analisis Data & Peluang Kelas VIII",
+                nama: name,
+                kelas: `${cls}${absen ? ' / Absen ' + absen : ''}`,
+                skor: `${evalScore} (${evalCorrect}/10 Benar)`,
+                pemahaman: selectedRefMood || "Belum dipilih",
+                metodeFavorit: document.getElementById('ref-favorite-method').value.trim() || "-",
+                tantangan: document.getElementById('ref-challenge-note').value.trim() || "-",
+                selfReward: claimedRewardWord || "Belum diklaim"
+            };
+
+            statusEl.textContent = "⏳ Mengirim rekap hasil e-LKPD Analisis Data & Peluang saya ke server Google Sheets...";
+            statusEl.className = "text-xs font-bold text-pink-200 animate-pulse";
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                statusEl.textContent = "✅ Berhasil! Data hasil belajar dan refleksi saya sudah terkirim ke rekap Nadiva Angel.";
+                statusEl.className = "text-xs font-bold text-emerald-300";
+            } catch (err) {
+                statusEl.textContent = "❌ Gagal mengirim data. Pastikan koneksi internet aktif lalu coba kembali.";
+                statusEl.className = "text-xs font-bold text-rose-300";
+            }
+        }
+
+        function printLkpdPdf() {
+            const name = document.getElementById('student-name').value.trim() || "Siswa SMP Kelas VIII";
+            const cls = document.getElementById('student-class').value.trim() || "-";
+            const absen = document.getElementById('student-absen').value.trim();
+
+            document.getElementById('print-timestamp').textContent = new Date().toLocaleDateString('id-ID', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            document.getElementById('print-student-name').textContent = name;
+            document.getElementById('print-student-class').textContent = `${cls}${absen ? ' / Absen ' + absen : ''}`;
+            document.getElementById('print-eval-score').textContent = `${evalScore} Poin (${evalCorrect}/10 Benar)`;
+            document.getElementById('print-ref-mood').textContent = selectedRefMood || "-";
+            document.getElementById('print-ref-method').textContent = document.getElementById('ref-favorite-method').value.trim() || "-";
+            document.getElementById('print-ref-challenge').textContent = document.getElementById('ref-challenge-note').value.trim() || "-";
+            document.getElementById('print-self-reward').textContent = claimedRewardWord || "Belum diklaim";
+
+            const historyMap = new Map(evalHistory.map(h => [h.no, h]));
+            document.getElementById('print-eval-list').innerHTML = evalQuestions.map((item, idx) => {
+                const no = idx + 1;
+                const rec = historyMap.get(no);
+                const status = rec
+                    ? (rec.isCorrect ? `<span style="color:#059669;font-weight:700;">[Benar: ${rec.chosen}]</span>` : `<span style="color:#e11d48;font-weight:700;">[Salah: ${rec.chosen}]</span>`)
+                    : `<span style="color:#64748b;">[Belum dijawab]</span>`;
+                return `
+                    <div class="print-avoid-break" style="border:1px solid #cbd5e1; border-radius:6px; padding:8px; margin-bottom:8px;">
+                        <p style="margin:0 0 4px 0; font-weight:700;">${no}. ${item.q} ${status}</p>
+                        <p style="margin:0 0 4px 0; color:#6b21a8; font-weight:700;">Kunci: ${item.options[item.correct]}</p>
+                        <div style="color:#334155;">${item.steps.map(s => `<p style="margin:1px 0;">${s}</p>`).join('')}</div>
+                    </div>
+                `;
+            }).join('');
+
+            window.print();
+        }
+
+        window.onload = function () {
+            lucide.createIcons();
+            goToPage(1);
+            renderEvalQuestion();
+            updateStatsLab();
+        };
+    </script>
+</body>
+</html>
